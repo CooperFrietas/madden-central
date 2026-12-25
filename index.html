@@ -107,6 +107,16 @@
 .update-note p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
 #updatesDismiss{width:100%;min-height:44px}
 @media(max-width:520px){#updatesDialog{padding:16px}.update-head h2{font-size:23px}.update-note{padding:11px}}
+/* Season timer: live values, original navy and orange palette, touch-friendly spacing. */
+.season-countdown{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:14px;border-color:#79513d;background:linear-gradient(110deg,#152236 0%,#172940 100%);padding:20px}
+.season-countdown h2{font-size:20px;margin:0 0 4px;line-height:1.25}
+.season-countdown .muted{font-size:14px}
+.countdown-units{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;min-width:310px}
+.countdown-unit{border:1px solid #344760;border-radius:8px;background:#0e192a;text-align:center;padding:10px 9px;min-width:0}
+.countdown-unit strong{display:block;font-size:clamp(23px,3.2vw,33px);font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.05}
+.countdown-unit small{display:block;color:var(--muted);font-size:12px;margin-top:5px}
+.countdown-complete{font-size:20px;font-weight:900;color:var(--accent)}
+@media(max-width:700px){.season-countdown{flex-direction:column;align-items:stretch;gap:12px;padding:15px}.countdown-units{min-width:0;gap:6px}.countdown-unit{padding:10px 4px}.countdown-unit strong{font-size:27px}.season-countdown h2{font-size:18px}}
 </style></head><body>
 <header><div class="brand"><div class="shield">MC</div><div> MADDEN CENTRAL<small>RIVALRY LEAGUE · SEASON ONE</small></div></div><div class="head-actions"><small id="connection">Private league</small><button class="hide" id="account" onclick="accountAction()">Account</button><button class="primary hide" id="add" onclick="openGame()">+ Submit game</button></div></header>
 <div class="shell hide" id="shell"><aside><nav id="nav"></nav><div class="sidebar-note"><small>SEASON START</small><p><strong>DEC 25, 2026</strong></p><small>Madden 27 / 28<br>Xbox + PlayStation</small></div></aside><main id="main"></main></div>
@@ -184,7 +194,25 @@ function achievementList(p,asOf=new Date()){const all=allConfirmed(),s=summary(p
 ['Legendary','Half Century','Win 50 games',s.w>=50],['Legendary','NFL Conqueror','Win with all 32 NFL teams',teams.size>=32],['Legendary','Highlight Legend','Win Play of the Year after the season ends',finished&&yearPlay===p],['Legendary','King of the League','Finish Season One as the sole top-ranked player',finished&&uniqueTop&&top.p===p]]}
 function achievements(p){const a=achievementList(p),n=a.filter(x=>x[3]).length,colors={Bronze:'#c69162',Silver:'#b1c5dd',Gold:'#efc65a',Legendary:'#75d9ff'};return '<div class="panel collection"><div class="section-title"><h3>Season One collection</h3><div class="stat">'+n+' / 28</div></div><div class="bar"><div style="width:'+n/28*100+'%"></div></div><small>Both Madden versions count toward achievements. Only verified games count.</small></div>'+Object.keys(colors).map(t=>{let group=a.filter(x=>x[0]===t);return '<div class="tier-title" style="--tier:'+colors[t]+'"><h3>'+t+'</h3><small>'+group.filter(x=>x[3]).length+' / '+group.length+'</small></div><div class="grid achievement-grid">'+group.map(([tier,name,rule,unlocked])=>'<div class="panel award trophy-card '+(unlocked?'unlocked':'locked')+'" style="--tier:'+colors[tier]+'"><div class="medal">'+(unlocked?'★':'◇')+'</div><div><strong>'+name+'</strong><span class="achievement-rule">'+rule+'</span><small class="achievement-status">'+(unlocked?'Unlocked':'Locked')+'</small></div></div>').join('')+'</div>'}).join('')}
 function section(title,body,action=''){return '<section class="section"><div class="section-title"><h2>'+title+'</h2>'+action+'</div>'+body+'</section>'}
-function home(){return '<div class="hero"><div class="hero-copy"><span class="season">2026–27 RIVALRY · SEASON ONE</span><h1>The rivalry<br>starts here.</h1><div class="muted">'+PLAYERS.map(p=>esc(p.name)).join(' vs. ')+' · December 25, 2026 – December 31, 2027</div></div></div>'+section('Player cards','<div class="grid">'+PLAYERS.map(playerCard).join('')+'</div>')+section('League standings',standings(),'<button onclick="go(\'Standings\')">Full standings</button>')+'<div class="two section"><div><div class="section-title"><h2>Recent games</h2><button onclick="go(\'Games\')">All games</button></div>'+(scopedGames().length?scopedGames().slice().sort((a,b)=>b.date.localeCompare(a.date)||b.created_at.localeCompare(a.created_at)).slice(0,3).map(gameCard).join(''):'<div class="panel">'+empty('No games recorded','Submit the first box score of Season One.')+'</div>')+'</div><div><div class="section-title"><h2>League activity</h2></div><div class="panel"><div class="grid" style="grid-template-columns:repeat(2,1fr)"><div><div class="stat">'+confirmed().length+'</div><div class="statlabel">Final games</div></div><div><div class="stat">'+db.highlights.length+'</div><div class="statlabel">Highlights</div></div></div><div class="divider"></div><h3>'+monthLabel(seasonDate().slice(0,7))+' · Play of the Month</h3><p class="muted">Nominate highlights and vote for the best play.</p><button onclick="go(\'Awards\')">View awards</button></div></div></div>'}
+// Midnight at the end of Dec 31, 2027, Eastern Standard Time.
+const SEASON_END_INSTANT=Date.parse('2028-01-01T05:00:00Z');
+function seasonCountdownParts(now=Date.now()){
+ const remaining=Math.max(0,Math.ceil((SEASON_END_INSTANT-Number(now))/1000));
+ return {ended:remaining===0,days:Math.floor(remaining/86400),hours:Math.floor(remaining%86400/3600),minutes:Math.floor(remaining%3600/60),seconds:remaining%60};
+}
+function countdownNumbers(now=Date.now()){
+ const c=seasonCountdownParts(now);
+ if(c.ended)return '<div class="countdown-complete">Season One complete</div>';
+ return '<div class="countdown-units">'+[['days','Days'],['hours','Hours'],['minutes','Minutes'],['seconds','Seconds']].map(([k,label])=>'<div class="countdown-unit"><strong data-countdown="'+k+'">'+String(c[k]).padStart(2,'0')+'</strong><small>'+label+'</small></div>').join('')+'</div>';
+}
+function countdownPanel(){return '<section class="panel season-countdown" aria-label="Season countdown"><div><h2>Season One countdown</h2><div class="muted">Ends December 31, 2027 · Eastern Time</div></div><div id="seasonTimer" role="timer" aria-live="off">'+countdownNumbers()+'</div></section>'}
+function updateSeasonCountdown(){
+ const el=$('seasonTimer');if(!el)return;
+ const c=seasonCountdownParts();
+ if(c.ended){if(!el.querySelector('.countdown-complete'))el.innerHTML=countdownNumbers();return}
+ for(const n of el.querySelectorAll('[data-countdown]')){const v=String(c[n.dataset.countdown]).padStart(2,'0');if(n.textContent!==v)n.textContent=v}
+}
+function home(){return '<div class="hero"><div class="hero-copy"><span class="season">2026–27 RIVALRY · SEASON ONE</span><h1>The rivalry<br>starts here.</h1><div class="muted">'+PLAYERS.map(p=>esc(p.name)).join(' vs. ')+' · December 25, 2026 – December 31, 2027</div></div></div>'+countdownPanel()+section('Player cards','<div class="grid">'+PLAYERS.map(playerCard).join('')+'</div>')+section('League standings',standings(),'<button onclick="go(\'Standings\')">Full standings</button>')+'<div class="two section"><div><div class="section-title"><h2>Recent games</h2><button onclick="go(\'Games\')">All games</button></div>'+(scopedGames().length?scopedGames().slice().sort((a,b)=>b.date.localeCompare(a.date)||b.created_at.localeCompare(a.created_at)).slice(0,3).map(gameCard).join(''):'<div class="panel">'+empty('No games recorded','Submit the first box score of Season One.')+'</div>')+'</div><div><div class="section-title"><h2>League activity</h2></div><div class="panel"><div class="grid" style="grid-template-columns:repeat(2,1fr)"><div><div class="stat">'+confirmed().length+'</div><div class="statlabel">Final games</div></div><div><div class="stat">'+db.highlights.length+'</div><div class="statlabel">Highlights</div></div></div><div class="divider"></div><h3>'+monthLabel(seasonDate().slice(0,7))+' · Play of the Month</h3><p class="muted">Nominate highlights and vote for the best play.</p><button onclick="go(\'Awards\')">View awards</button></div></div></div>'}
 function profile(p){selectedPlayer=p;go('Players')}
 function players(){if(!selectedPlayer)return '<h1>Players</h1><p class="muted">Choose a player to view their season and achievements.</p><div class="grid">'+PLAYERS.map(playerCard).join('')+'</div>';let p=PLAYERS.find(x=>x.name===selectedPlayer),s=summary(p.name);return '<button onclick="selectedPlayer=\'\';render()">All players</button>'+section(p.name+' · '+p.platform,'<div class="grid">'+playerCard(p)+'<div class="panel"><small>Points per game</small><div class="stat">'+fmt(s.n?s.pf/s.n:null)+'</div><small>Points allowed per game</small><div class="stat">'+fmt(s.n?s.pa/s.n:null)+'</div></div><div class="panel"><small>Longest win streak</small><div class="stat">'+s.best+'</div><small>Point differential</small><div class="stat">'+diff(s.diff)+'</div></div></div>')+section('Passing overview',passingPanel(s))+section('Season stats',statTable(s))+section('All-season achievements',achievements(p.name))+section('Game history',scopedGames().filter(g=>side(g,p.name)).slice().reverse().map(gameCard).join('')||'<div class="panel">'+empty('No games yet','This player has not submitted any games.')+'</div>')}
 function passingPanel(s){let z=s.passing;return '<div class="grid passing-grid">'+[['Completions / attempts',z.paired?z.completions+'/'+z.attempts:'—'],['Completion percentage',percent(z.pct)],['Yards / attempt',z.ypa==null?'—':z.ypa.toFixed(1)],['Passing yards',fmt(s.totals.pass_yards)],['Passing TDs',fmt(s.totals.pass_td)],['Interceptions thrown',fmt(s.totals.int_thrown)]].map(([l,v])=>'<div class="panel"><div class="stat">'+v+'</div><small>'+l+'</small></div>').join('')+'</div><small class="muted">Completion rate uses '+z.paired+' paired box scores; yards per attempt uses '+z.yardGames+' paired box scores.</small>'}
@@ -238,7 +266,8 @@ const RELEASE_NOTES=[
  {version:1,date:'Dec 24, 2026',title:'Custom app icon',body:'The navy-and-orange MC shield is now the Madden Central Home Screen icon.'},
  {version:2,date:'Dec 25, 2026',title:'Simpler game submissions',body:'ChatGPT screenshot reports replace the built-in screenshot reader. Manual entry and opponent verification are still available.'},
  {version:3,date:'Dec 25, 2026',title:'Season One starts now',body:'Games and highlights from December 25, 2026 through December 31, 2027 count toward the same season, including December awards.'},
- {version:4,date:'Dec 25, 2026',title:'New update announcements',body:'See what has changed when you open Madden Central after an update. Review announcements anytime from your account.'}
+ {version:4,date:'Dec 25, 2026',title:'New update announcements',body:'See what has changed when you open Madden Central after an update. Review announcements anytime from your account.'},
+ {version:5,date:'Dec 25, 2026',title:'Season countdown',body:'The homepage now counts down to the end of Season One, December 31, 2027, Eastern Time.'}
 ];
 const latestRelease=Math.max(...RELEASE_NOTES.map(r=>r.version));
 let updateAccount=null,openUpdateAccount=null;
@@ -313,4 +342,5 @@ async function init(){
  setInterval(async()=>{if(sb&&me&&!modal.open&&!$('confirmDialog').open&&!$('updatesDialog').open){try{await refresh();render()}catch(e){toast('Could not refresh shared data.')}}},15000)
 }
 init();
+setInterval(updateSeasonCountdown,1000);
 </script></body></html>
