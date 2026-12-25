@@ -195,8 +195,27 @@
 .award-reveal-status button{font-size:13px}
 @media(max-width:520px){.award-reveal-inner{padding:22px 16px 16px}.award-reveal-icon{width:100px;height:100px;font-size:56px}.award-reveal-status button{min-height:44px}.award-reveal-status{align-items:stretch}.award-reveal-status>div{flex:1 1 100%}}
 @media(prefers-reduced-motion:reduce){#awardRevealDialog[open] .award-reveal-icon,#awardRevealDialog[open] .award-reveal-winner{animation:none}#awardRevealDialog[open] .award-confetti i{animation:none}}
+
+/* Personal pending-result inbox and compact notification. */
+.notification-bell{position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;flex:0 0 44px;font-size:22px;line-height:1}
+.notification-badge[hidden]{display:none!important}
+.notification-badge{position:absolute;top:-6px;right:-5px;border:2px solid #101827;border-radius:99px;min-width:22px;height:22px;padding:1px 4px;background:var(--accent);color:#101827;font-size:11px;line-height:16px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums}
+.notification-list{display:grid;gap:12px}
+.notification-item{display:grid;gap:10px}
+.notification-item .section-title{margin:0;flex-wrap:wrap}
+.notification-item .primary{justify-self:start}
+.game-notice-toast[hidden]{display:none!important}
+.game-notice-toast{position:fixed;z-index:80;top:82px;right:20px;width:min(430px,calc(100vw - 32px));display:grid;grid-template-columns:44px minmax(0,1fr) 34px;align-items:start;gap:12px;padding:14px;background:linear-gradient(115deg,#192c45,#101b2c 75%);border:1px solid var(--blue);border-left:5px solid var(--blue);border-radius:12px;box-shadow:0 12px 35px #0009;color:var(--ink)}
+.game-notice-visible{animation:trophy-reveal .3s ease-out both}
+.game-notice-icon{display:grid;place-items:center;width:44px;height:44px;border:1px solid #466c98;border-radius:10px;background:#0e192a;font-size:23px;line-height:1}
+.game-notice-kicker{color:var(--blue);font-size:10px;font-weight:900;letter-spacing:.8px;text-transform:uppercase}
+.game-notice-toast strong{display:block;font-size:17px;line-height:1.3;margin:3px 0 5px;overflow-wrap:anywhere}
+.game-notice-score{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.game-notice-review{font-size:13px;margin-top:9px;padding:6px 12px}
+@media(max-width:700px){.head-actions{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr)}.head-actions:has(.notification-bell.hide){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.head-actions .notification-bell{padding:0;min-height:44px;font-size:22px}.game-notice-toast{top:auto;left:12px;right:12px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:auto;grid-template-columns:40px minmax(0,1fr) 44px;gap:9px;padding:12px 8px 12px 12px}.game-notice-icon{width:40px;height:40px}.game-notice-review{min-height:44px}.notification-item .primary{width:100%}}
+@media(prefers-reduced-motion:reduce){.game-notice-visible{animation:none}}
 </style></head><body>
-<header><div class="brand"><div class="shield">MC</div><div> MADDEN CENTRAL<small>RIVALRY LEAGUE · SEASON ONE</small></div></div><div class="head-actions"><small id="connection">Private league</small><button class="hide" id="account" onclick="accountAction()">Account</button><button class="primary hide" id="add" onclick="openGame()">+ Submit game</button></div></header>
+<header><div class="brand"><div class="shield">MC</div><div> MADDEN CENTRAL<small>RIVALRY LEAGUE · SEASON ONE</small></div></div><div class="head-actions"><small id="connection">Private league</small><button type="button" id="notificationBell" class="notification-bell hide" aria-label="Notifications" onclick="openNotifications()"><span aria-hidden="true">🔔</span><span id="notificationCount" class="notification-badge" hidden></span></button><button class="hide" id="account" onclick="accountAction()">Account</button><button class="primary hide" id="add" onclick="openGame()">+ Submit game</button></div></header>
 <div class="shell hide" id="shell"><aside><nav id="nav"></nav><div class="sidebar-note"><small>SEASON START</small><p><strong>DEC 25, 2026</strong></p><small>Madden 27 / 28<br>Xbox + PlayStation</small></div></aside><main id="main"></main></div>
 <div class="auth panel" id="auth"><h1>League sign-in</h1><p class="muted">Private league access for invited members.</p><form id="login" method="post" onsubmit="return false;"><label class="field">Email<input id="loginEmail" type="email" required autocomplete="username"></label><label class="field">Password<input id="loginPassword" type="password" required autocomplete="current-password"></label><button class="primary" type="button" id="signInBtn" onclick="loginLeague()">Sign in</button><p id="loginMessage" class="muted" role="status" aria-live="polite">Connecting to the private league…</p><noscript>This website requires JavaScript. Open the downloaded file in Chrome or Safari.</noscript></form></div>
 <dialog id="modal"><div class="dialoghead"><h2 id="modalTitle"></h2><button aria-label="Close" onclick="modal.close()">×</button></div><div id="modalBody"></div></dialog>
@@ -205,6 +224,7 @@
 <dialog id="confirmDialog" aria-labelledby="confirmTitle" style="max-width:470px"><h2 id="confirmTitle">Confirm action</h2><p id="confirmMessage"></p><div class="controls"><button id="confirmCancel" type="button" autofocus>Cancel</button><button id="confirmAccept" type="button" class="primary">Confirm</button></div></dialog>
 <div id="toast" class="toast hide" role="status"></div>
 
+<div id="gameNoticeToast" class="game-notice-toast" hidden><div class="game-notice-icon" aria-hidden="true">🔔</div><div><div class="game-notice-kicker">Verification needed</div><strong id="gameNoticeTitle"></strong><div class="game-notice-score" id="gameNoticeScore"></div><button class="primary game-notice-review" type="button" onclick="reviewNoticeGame()">Review box score</button></div><button class="trophy-close" type="button" aria-label="Dismiss game notification" onclick="dismissGameNotice()">×</button></div><div class="trophy-sr-only" id="gameNoticeAnnouncement" role="status" aria-live="polite" aria-atomic="true"></div>
 <div id="achievementToast" class="achievement-toast" hidden><div class="trophy-icon" aria-hidden="true">🏆</div><div><div class="trophy-kicker">Achievement unlocked · <span id="trophyTier"></span></div><strong id="trophyName" class="trophy-name"></strong><div id="trophyRule" class="trophy-rule"></div></div><button type="button" class="trophy-close" aria-label="Dismiss achievement notification" onclick="dismissTrophy()">×</button></div>
 <div class="trophy-sr-only" id="trophyAnnouncement" role="status" aria-live="polite" aria-atomic="true"></div>
 
@@ -303,7 +323,7 @@ function statTable(s){return '<div class="panel tablepanel scroll"><table><thead
 function statValue(s){if(leaderStat==='points')return s.n?(leaderMode==='avg'?s.pf/s.n:s.pf):null;if(leaderStat==='completion')return s.passing.pct;if(leaderStat==='ypa')return s.passing.ypa;let v=s.totals[leaderStat];return v==null?null:leaderMode==='avg'?v/s.counts[leaderStat]:v}
 function statistics(){let rows=rankings().map(s=>({s,v:statValue(s)})).sort((a,b)=>(b.v??-Infinity)-(a.v??-Infinity));return '<h1>Statistical leaders</h1><p class="muted">Verified games only. Missing box-score fields are excluded, not counted as zero.</p><div class="panel"><div class="controls"><label for="statSel">Statistic</label><select id="statSel" onchange="leaderStat=this.value;render()">'+[['points','Points scored'],['completion','Completion %'],['ypa','Yards / attempt'],...STATS].map(([k,l])=>'<option value="'+k+'" '+(leaderStat===k?'selected':'')+'>'+l+'</option>').join('')+'</select><select aria-label="Aggregation" '+(['completion','ypa'].includes(leaderStat)?'disabled':'')+' onchange="leaderMode=this.value;render()"><option value="total" '+(leaderMode==='total'?'selected':'')+'>Season total</option><option value="avg" '+(leaderMode==='avg'?'selected':'')+'>Per reported game</option></select></div><div class="divider"></div>'+rows.map(({s,v})=>'<div class="section-title"><strong>'+s.p+'</strong><div class="stat">'+(leaderStat==='completion'?percent(v):leaderStat==='ypa'&&v!=null?v.toFixed(1):fmt(v))+'</div></div><div class="bar"><div style="width:'+(v==null?0:Math.max(0,v)/(Math.max(1,...rows.map(x=>x.v??0)))*100)+'%"></div></div><small>'+(leaderStat==='points'?s.n:leaderStat==='completion'?(s.passing.paired?s.passing.completions+'/'+s.passing.attempts+' · '+s.passing.paired+' paired games':'No paired games'):leaderStat==='ypa'?s.passing.yardGames+' paired games':(s.counts[leaderStat]||0)+' / '+s.n+' reported games')+'</small><div class="divider"></div>').join('')+'</div>'+section('All player statistics', '<div class="panel tablepanel scroll"><table><thead><tr><th>Stat</th>'+PLAYERS.map(p=>'<th>'+p.name+'</th>').join('')+'</tr></thead><tbody>'+[['completion','Completion %'],['ypa','Yards / attempt'],...STATS].map(([k,l])=>'<tr><td>'+l+'</td>'+PLAYERS.map(p=>{let s=summary(p.name);return '<td>'+(k==='completion'?percent(s.passing.pct):k==='ypa'?(s.passing.ypa==null?'—':s.passing.ypa.toFixed(1)):fmt(s.totals[k]))+'</td>'}).join('')+'</tr>').join('')+'</tbody></table></div>')}
 function games(){let list=scopedGames().filter(g=>gamesFilter==='all'||g.status===gamesFilter||side(g,gamesFilter)).slice().sort((a,b)=>b.date.localeCompare(a.date)||b.created_at.localeCompare(a.created_at));return '<div class="section-title"><div><h1>Game center</h1><p class="muted">Results, verification and box scores.</p></div><button class="primary" onclick="openGame()">+ Submit game</button></div><div class="controls" style="margin-bottom:16px"><label>Filter</label><select aria-label="Filter games" onchange="gamesFilter=this.value;render()">'+[['all','All games'],['Pending','Pending approval'],['Final','Final'],['Disputed','Disputed'],...PLAYERS.map(p=>[p.name,p.name])].map(([v,l])=>'<option value="'+v+'" '+(gamesFilter===v?'selected':'')+'>'+l+'</option>').join('')+'</select></div>'+(list.map(gameCard).join('')||'<div class="panel">'+empty('No matching games','New game submissions will appear here.')+'</div>')}
-function gameDetail(gid){let g=db.games.find(x=>x.id===gid);if(!g)return;show('Game box score',match(g)+'<p class="muted">'+dateFmt(g.date)+' · '+esc(versionOf(g))+' · '+g.status+' · Submitted by '+esc(g.submitted_by)+'</p><div class="scroll"><table><thead><tr><th>Stat</th><th>'+esc(g.player_a)+'</th><th>'+esc(g.player_b)+'</th></tr></thead><tbody>'+[['ratio','Completions / attempts'],['completion','Completion %'],['ypa','Yards / attempt'],...STATS].map(([k,l])=>{let f=z=>k==='ratio'?ratio(z):k==='completion'?percent(gamePct(z)):k==='ypa'?(gameYpa(z)==null?'—':gameYpa(z).toFixed(1)):fmt(z?.[k]);return '<tr><td>'+l+'</td><td>'+f(g.stats_a)+'</td><td>'+f(g.stats_b)+'</td></tr>'}).join('')+'</tbody></table></div>')}
+function gameDetail(gid){let g=db.games.find(x=>x.id===gid);if(!g)return;show('Game box score',match(g)+'<p class="muted">'+dateFmt(g.date)+' · '+esc(versionOf(g))+' · '+g.status+' · Submitted by '+esc(g.submitted_by)+'</p><div class="scroll"><table><thead><tr><th>Stat</th><th>'+esc(g.player_a)+'</th><th>'+esc(g.player_b)+'</th></tr></thead><tbody>'+[['ratio','Completions / attempts'],['completion','Completion %'],['ypa','Yards / attempt'],...STATS].map(([k,l])=>{let f=z=>k==='ratio'?ratio(z):k==='completion'?percent(gamePct(z)):k==='ypa'?(gameYpa(z)==null?'—':gameYpa(z).toFixed(1)):fmt(z?.[k]);return '<tr><td>'+l+'</td><td>'+f(g.stats_a)+'</td><td>'+f(g.stats_b)+'</td></tr>'}).join('')+'</tbody></table></div>'+boxScoreVerification(g))}
 function optPlayers(selected){return PLAYERS.map(p=>'<option '+(selected===p.name?'selected':'')+'>'+p.name+'</option>').join('')}
 function optTeams(){return '<option value="">Choose NFL team</option>'+TEAMS.map(t=>'<option>'+t+'</option>').join('')}
 function field(label,name,type='text',extra=''){return '<label class="field">'+label+'<input type="'+type+'" name="'+name+'" '+extra+'></label>'}
@@ -322,7 +342,7 @@ async function importReport(){let f=$('gameForm'),status=$('importStatus');try{l
 function extractStats(f,s){let out={};for(let [k] of STATS){let v=f.get(s+'_'+k);if(v!=='')out[k]=Number(v)}if(out.completions!=null&&out.attempts!=null&&out.completions>out.attempts)throw Error('Completions cannot exceed attempts.');return out}
 function duplicate(g){return db.games.some(x=>x.date===g.date&&versionOf(x)===versionOf(g)&&x.status!=='Disputed'&&((x.player_a===g.player_a&&x.player_b===g.player_b&&x.score_a===g.score_a&&x.score_b===g.score_b&&x.team_a===g.team_a&&x.team_b===g.team_b)||(x.player_a===g.player_b&&x.player_b===g.player_a&&x.score_a===g.score_b&&x.score_b===g.score_a&&x.team_a===g.team_b&&x.team_b===g.team_a)))}
 async function saveGame(){const form=$('gameForm'),button=$('gameSubmit'),errBox=$('formError');if(!form||!button||button.disabled)return;errBox.textContent='';if(!$('gameChecked').checked){errBox.textContent='Check the box confirming you reviewed the results before submitting.';return}const invalid=Array.from(form.elements).find(el=>el.validity&&!el.validity.valid);if(invalid){let label=invalid.closest('label')?.childNodes[0]?.textContent?.trim()||invalid.name||'Required field';errBox.textContent=label+': '+invalid.validationMessage;return}button.disabled=true;button.textContent='Submitting…';try{let f=new FormData(form),g={id:id(),date:f.get('date'),game_version:f.get('game_version'),player_a:f.get('player_a'),player_b:f.get('player_b'),team_a:f.get('team_a'),team_b:f.get('team_b'),score_a:Number(f.get('score_a')),score_b:Number(f.get('score_b')),stats_a:extractStats(f,'a'),stats_b:extractStats(f,'b'),status:'Pending',submitted_by:me,created_at:new Date().toISOString()};if(g.player_a===g.player_b||![g.player_a,g.player_b].includes(me))throw Error('Select two different players, including yourself.');if(!VERSIONS.includes(g.game_version))throw Error('Select a Madden version.');if(!g.date||g.date<START||g.date>END)throw Error('Choose a date from December 25, 2026 through December 31, 2027.');if(!TEAMS.includes(g.team_a)||!TEAMS.includes(g.team_b))throw Error('Choose both NFL teams.');if(duplicate(g)&&!(await askConfirm('An identical score and matchup already exists on this date. Is this a separate game?','Submit separate game','Duplicate game?'))){errBox.textContent='Duplicate game not submitted. Check the Games tab for your existing result.';return}if(LIVE){let {error}=await sb.from('games').insert(g);if(error)throw error;await refresh()}else{db.games.push(g);try{persist()}catch(storageError){db.games.pop();throw Error('Your browser blocked local saving. Download the HTML file and open it in Chrome on your Mac, then try again. No game was saved.')}}if(!versionMatches(g))versionFilter=g.game_version;modal.close();go('Games');toast('Game submitted for opponent verification.')}catch(err){errBox.textContent=err.message||'Could not submit. Please try again.'}finally{button.disabled=false;button.textContent='Submit for verification'}}
-async function reviewGame(gid,approve){let g=db.games.find(x=>x.id===gid);if(!g||g.status!=='Pending'||g.submitted_by===me||!side(g,me)){toast('Only the opponent can verify a pending game.');return}const message=approve?g.player_a+' '+g.score_a+' – '+g.score_b+' '+g.player_b+'. Confirm this score and its box-score stats?': 'Mark this result as disputed? It will not count toward records.';if(!(await askConfirm(message,approve?'Confirm result':'Dispute result',approve?'Verify game?':'Dispute game?')))return;g=db.games.find(x=>x.id===gid);if(!g||g.status!=='Pending'||g.submitted_by===me||!side(g,me)){toast('Game is no longer eligible for verification.');return}try{if(LIVE){let {error}=await sb.rpc('review_game',{game_id:gid,accept_result:approve});if(error)throw error;await refresh()}else{g.status=approve?'Final':'Disputed';try{persist()}catch(e){g.status='Pending';throw Error('Browser blocked local saving. Open the downloaded HTML in Chrome and try again. Game is still pending.')}}render();toast(approve?'Game confirmed. Standings updated.':'Game disputed.')}catch(e){toast(e.message||'Unable to verify game.')}}
+async function reviewGame(gid,approve){let g=db.games.find(x=>x.id===gid);if(!g||g.status!=='Pending'||g.submitted_by===me||!side(g,me)){toast('Only the opponent can verify a pending game.');return}const message=approve?g.player_a+' '+g.score_a+' – '+g.score_b+' '+g.player_b+'. Confirm this score and its box-score stats?': 'Mark this result as disputed? It will not count toward records.';if(!(await askConfirm(message,approve?'Confirm result':'Dispute result',approve?'Verify game?':'Dispute game?')))return;g=db.games.find(x=>x.id===gid);if(!g||g.status!=='Pending'||g.submitted_by===me||!side(g,me)){toast('Game is no longer eligible for verification.');return}try{if(LIVE){let {error}=await sb.rpc('review_game',{game_id:gid,accept_result:approve});if(error)throw error;await refresh()}else{g.status=approve?'Final':'Disputed';try{persist()}catch(e){g.status='Pending';throw Error('Browser blocked local saving. Open the downloaded HTML in Chrome and try again. Game is still pending.')}}if(modal.open&&$('modalTitle').textContent==='Game box score')modal.close();render();toast(approve?'Game confirmed. Standings updated.':'Game disputed.')}catch(e){toast(e.message||'Unable to verify game.')}}
 function localFileStore(){return new Promise((res,rej)=>{let r=indexedDB.open('madden-central-clips',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function putClip(key,file){let d=await localFileStore();return new Promise((res,rej)=>{let t=d.transaction('files','readwrite');t.objectStore('files').put(file,key);t.oncomplete=()=>{d.close();res()};t.onerror=t.onabort=()=>{d.close();rej(t.error)}})}
 async function removeClip(key){let d=await localFileStore();return new Promise((res,rej)=>{let t=d.transaction('files','readwrite');t.objectStore('files').delete(key);t.oncomplete=()=>{d.close();res()};t.onerror=t.onabort=()=>{d.close();rej(t.error)}})}
@@ -541,7 +561,7 @@ function clearTrophyQueue(){
  const el=$('achievementToast');el.classList.remove('trophy-visible');el.hidden=true;
  $('trophyAnnouncement').textContent='';
 }
-function trophyBlocked(){return document.hidden||modal.open||$('confirmDialog').open||$('updatesDialog').open||$('awardRevealDialog').open}
+function trophyBlocked(){return document.hidden||modal.open||$('confirmDialog').open||$('updatesDialog').open||$('awardRevealDialog').open||Boolean(gameNoticeActive)}
 function checkTrophies(){
  if(!me||!updateAccount)return;
  if(trophyAccount!==updateAccount){clearTrophyQueue();trophyAccount=updateAccount}
@@ -577,7 +597,90 @@ function dismissTrophy(){
  if(trophyQueue.length)trophyTimer=setTimeout(pumpTrophyQueue,450);
 }
 
-function render(){if(!me)return;$('nav').innerHTML=navItems.map(([n,i])=>'<button class="'+(page===n?'active':'')+'" onclick="'+(n==='Players'?'selectedPlayer=\'\';':'')+'go(\''+n+'\')"><span>'+i+'</span>'+n+'</button>').join('');$('connection').textContent=LIVE?'Private shared league':'Local preview · not shared';$('account').textContent=LIVE?me+' · Account':'Preview as '+me;$('main').innerHTML=page==='Home'?home():page==='Players'?players():page==='Standings'?'<h1>Standings</h1><p class="muted">Ranked by win percentage, then wins, then point differential. Ties count as half a win.</p>'+standings()+section('Head-to-head rivalries',headToHead())+section('League records',records())+section('Career records',careerRecordPanel()):page==='Statistics'?statistics():page==='Games'?games():page==='Highlights'?highlights():page==='News'?newsPage():awards();if(!['Highlights','Awards','News'].includes(page))$('main').insertAdjacentHTML('afterbegin',versionControl());if(!LIVE)$('main').insertAdjacentHTML('afterbegin','<div class="notice" style="margin-top:0">Preview mode · Games, votes and clips are saved only in this browser. Switch players to test verification. No data is shared yet.</div>');refreshTableHints();checkTrophies();checkAwardReveals()}
+// Inbox is derived from current pending results; local storage only remembers alerts already shown.
+const gameNoticeMemory=new Map();
+const gameNoticeKey=account=>'madden-central-game-notices:'+account;
+let gameNoticeAccount=null,gameNoticeActive=null,gameNoticeTimer=null,gameNoticeQueue=[];
+function needsMyVerification(g){
+ return Boolean(me&&g?.status==='Pending'&&((g.player_a===me&&g.submitted_by===g.player_b)||(g.player_b===me&&g.submitted_by===g.player_a)));
+}
+function pendingForMe(){return db.games.filter(needsMyVerification).slice().sort((a,b)=>String(b.created_at||b.date).localeCompare(String(a.created_at||a.date)))}
+function seenGameNotices(account){
+ let saved=[];try{const v=JSON.parse(localStorage.getItem(gameNoticeKey(account))||'[]');if(Array.isArray(v))saved=v.filter(x=>typeof x==='string')}catch{}
+ return new Set([...saved,...(gameNoticeMemory.get(account)||[])]);
+}
+function rememberGameNotices(account,ids){
+ if(!account)return;
+ const seen=seenGameNotices(account);for(const id of ids)seen.add(String(id));gameNoticeMemory.set(account,seen);
+ try{localStorage.setItem(gameNoticeKey(account),JSON.stringify([...seen]))}catch{}
+}
+function clearGameNotices(){
+ clearTimeout(gameNoticeTimer);gameNoticeTimer=null;gameNoticeAccount=null;gameNoticeActive=null;gameNoticeQueue=[];
+ $('gameNoticeToast').hidden=true;$('gameNoticeToast').classList.remove('game-notice-visible');
+ $('gameNoticeAnnouncement').textContent='';
+ $('notificationBell').classList.add('hide');$('notificationCount').hidden=true;$('notificationCount').textContent='';
+}
+function updateNotificationBell(){
+ const games=pendingForMe(),n=games.length,button=$('notificationBell'),badge=$('notificationCount');
+ button.classList.remove('hide');
+ badge.hidden=!n;badge.textContent=n>99?'99+':String(n);
+ button.setAttribute('aria-label',n?n+' games awaiting your verification':'Notifications — no games awaiting verification');
+ button.title=n?n+' awaiting verification':'Notifications';
+ return games;
+}
+function checkGameNotices(){
+ if(!me||!updateAccount)return;
+ if(gameNoticeAccount!==updateAccount){clearGameNotices();gameNoticeAccount=updateAccount}
+ const games=updateNotificationBell(),seen=seenGameNotices(updateAccount);
+ if(gameNoticeActive&&!games.some(g=>g.id===gameNoticeActive.id))dismissGameNotice();
+ gameNoticeQueue=games.filter(g=>!seen.has(String(g.id))&&g.id!==gameNoticeActive?.id);
+ if(!gameNoticeActive&&!gameNoticeTimer&&gameNoticeQueue.length)gameNoticeTimer=setTimeout(pumpGameNotices,850);
+}
+function pumpGameNotices(){
+ gameNoticeTimer=null;
+ if(!me||!updateAccount||gameNoticeAccount!==updateAccount||gameNoticeActive)return;
+ const pending=pendingForMe(),seen=seenGameNotices(updateAccount);
+ gameNoticeQueue=pending.filter(g=>!seen.has(String(g.id)));
+ if(!gameNoticeQueue.length)return;
+ if(trophyBlocked()||trophyActive||trophyTimer||awardRevealTimer){gameNoticeTimer=setTimeout(pumpGameNotices,850);return}
+ const g=gameNoticeActive=gameNoticeQueue.shift();
+ $('gameNoticeTitle').textContent=g.submitted_by+' submitted a game';
+ $('gameNoticeScore').textContent=g.player_a+' '+g.score_a+' – '+g.score_b+' '+g.player_b;
+ $('gameNoticeToast').hidden=false;$('gameNoticeToast').classList.add('game-notice-visible');
+ $('gameNoticeAnnouncement').textContent=g.submitted_by+' submitted a game for your verification.';
+ rememberGameNotices(gameNoticeAccount,[g.id]);
+ gameNoticeTimer=setTimeout(dismissGameNotice,7000);
+}
+function dismissGameNotice(){
+ clearTimeout(gameNoticeTimer);gameNoticeTimer=null;gameNoticeActive=null;
+ $('gameNoticeToast').hidden=true;$('gameNoticeToast').classList.remove('game-notice-visible');
+ $('gameNoticeAnnouncement').textContent='';
+ if(gameNoticeQueue.length)gameNoticeTimer=setTimeout(pumpGameNotices,450);
+}
+function openPendingGame(gid){
+ const g=db.games.find(x=>x.id===gid);
+ if(!g||!needsMyVerification(g)){toast('This game no longer needs your verification.');return}
+ rememberGameNotices(updateAccount,[gid]);
+ if(gameNoticeActive?.id===gid)dismissGameNotice();
+ gameDetail(gid);
+}
+function reviewNoticeGame(){
+ const gid=gameNoticeActive?.id;
+ if(gid)openPendingGame(gid);
+}
+function openNotifications(){
+ if(!me||!updateAccount)return;
+ const pending=updateNotificationBell();
+ rememberGameNotices(updateAccount,pending.map(g=>g.id));
+ gameNoticeQueue=[];dismissGameNotice();
+ show('Notifications',pending.length?'<p class="muted">'+pending.length+' game'+(pending.length===1?'':'s')+' awaiting your verification. Review the box score before confirming or disputing a result.</p><div class="notification-list">'+pending.map(g=>'<article class="panel notification-item"><div class="section-title"><strong>'+esc(g.submitted_by)+' submitted a game</strong><small>'+dateFmt(g.date)+'</small></div>'+match(g)+'<small>'+esc(versionOf(g))+'</small><button type="button" class="primary" onclick="openPendingGame(\''+esc(g.id)+'\')">Review box score</button></article>').join('')+'</div>':empty('You’re all caught up','New games submitted by your opponents will appear here when they need your verification.'));
+}
+function boxScoreVerification(g){
+ if(!needsMyVerification(g))return '';
+ return '<div class="section controls"><button class="primary" onclick="reviewGame(\''+esc(g.id)+'\',true)">Confirm result</button><button onclick="reviewGame(\''+esc(g.id)+'\',false)">Dispute</button></div>';
+}
+
+function render(){if(!me)return;$('nav').innerHTML=navItems.map(([n,i])=>'<button class="'+(page===n?'active':'')+'" onclick="'+(n==='Players'?'selectedPlayer=\'\';':'')+'go(\''+n+'\')"><span>'+i+'</span>'+n+'</button>').join('');$('connection').textContent=LIVE?'Private shared league':'Local preview · not shared';$('account').textContent=LIVE?me+' · Account':'Preview as '+me;$('main').innerHTML=page==='Home'?home():page==='Players'?players():page==='Standings'?'<h1>Standings</h1><p class="muted">Ranked by win percentage, then wins, then point differential. Ties count as half a win.</p>'+standings()+section('Head-to-head rivalries',headToHead())+section('League records',records())+section('Career records',careerRecordPanel()):page==='Statistics'?statistics():page==='Games'?games():page==='Highlights'?highlights():page==='News'?newsPage():awards();if(!['Highlights','Awards','News'].includes(page))$('main').insertAdjacentHTML('afterbegin',versionControl());if(!LIVE)$('main').insertAdjacentHTML('afterbegin','<div class="notice" style="margin-top:0">Preview mode · Games, votes and clips are saved only in this browser. Switch players to test verification. No data is shared yet.</div>');refreshTableHints();checkTrophies();checkAwardReveals();checkGameNotices()}
 async function refresh(){const res=await Promise.all(['games','highlights','votes'].map(t=>sb.from(t).select('*')));let roster=await sb.from('members').select('name,gaming_username,platform,display_order').order('display_order',{ascending:true});if(roster.error)throw roster.error;if(roster.data.length!==3||roster.data.some(m=>!m.platform))throw new Error('League roster setup is incomplete.');PLAYERS=roster.data.map(m=>({name:m.name,username:m.gaming_username||'',platform:m.platform}));for(let i=0;i<res.length;i++){if(res[i].error)throw res[i].error;db[['games','highlights','votes'][i]]=res[i].data||[]}}
 
 // Append each future release with a higher integer version. The dismissal is private to the device/account.
@@ -591,7 +694,8 @@ const RELEASE_NOTES=[
  {version:7,date:'Dec 25, 2026',title:'A cleaner Awards page',body:'Career records now appear in Awards. Choose a player from the achievements dropdown to view one collection at a time.'},
  {version:8,date:'Dec 25, 2026',title:'League News',body:'Verified games now create automatic headlines, record-breaking stories and standings updates. Read the latest news beside the homepage banner or open the full News tab.'},
  {version:9,date:'Dec 25, 2026',title:'Animated achievement unlocks',body:'Your earned achievements now appear as personal animated trophy notifications. Previously earned trophies are revealed on the first sign-in after this update, and new trophies appear as you unlock them.'},
- {version:10,date:'Dec 25, 2026',title:'Animated award ceremonies',body:'Monthly and annual awards now receive a gold trophy ceremony once the period ends and all three players have voted for a clear winner. Preview or replay the reveal in Awards.'}
+ {version:10,date:'Dec 25, 2026',title:'Animated award ceremonies',body:'Monthly and annual awards now receive a gold trophy ceremony once the period ends and all three players have voted for a clear winner. Preview or replay the reveal in Awards.'},
+ {version:11,date:'Dec 25, 2026',title:'Game submission notifications',body:'The notification bell shows games awaiting your verification. New opponent submissions trigger a personal alert when you open the website or while it refreshes. Review the box score directly from your inbox.'}
 ];
 const latestRelease=Math.max(...RELEASE_NOTES.map(r=>r.version));
 let updateAccount=null,openUpdateAccount=null;
@@ -620,7 +724,7 @@ function dismissUpdates(){
 $('awardRevealDialog').addEventListener('close',()=>{if(me&&updateAccount)checkAwardReveals()});
 $('updatesDialog').addEventListener('cancel',e=>{e.preventDefault();dismissUpdates()});
 
-function showLogin(msg=''){clearAwardReveals();clearTrophyQueue();updateAccount=null;openUpdateAccount=null;if($('updatesDialog').open)$('updatesDialog').close();me=null;PLAYERS=[];db={games:[],highlights:[],votes:[]};$('main').innerHTML='';$('nav').innerHTML='';if(modal.open)modal.close();$('shell').classList.add('hide');$('auth').classList.remove('hide');$('account').classList.add('hide');$('add').classList.add('hide');$('loginMessage').textContent=msg;$('connection').textContent='Private league'}
+function showLogin(msg=''){clearGameNotices();clearAwardReveals();clearTrophyQueue();updateAccount=null;openUpdateAccount=null;if($('updatesDialog').open)$('updatesDialog').close();me=null;PLAYERS=[];db={games:[],highlights:[],votes:[]};$('main').innerHTML='';$('nav').innerHTML='';if(modal.open)modal.close();$('shell').classList.add('hide');$('auth').classList.remove('hide');$('account').classList.add('hide');$('add').classList.add('hide');$('loginMessage').textContent=msg;$('connection').textContent='Private league'}
 async function signedIn(session){if(!session){showLogin();return}let {data,error}=await sb.from('members').select('name').eq('user_id',session.user.id).maybeSingle();if(error||!data){await sb.auth.signOut();showLogin('This account is not on the league roster.');return}await refresh();me=data.name;updateAccount=session.user.id;page='Home';selectedPlayer='';awardAchievementPlayer=me;$('auth').classList.add('hide');$('shell').classList.remove('hide');$('account').classList.remove('hide');$('add').classList.remove('hide');render();showUpdates()}
 async function resetPreview(){if(LIVE||!(await askConfirm('Remove all local preview records? This cannot be undone.','Reset preview data','Reset preview data?')))return;let previous=db;try{db={games:[],highlights:[],votes:[]};persist()}catch(e){db=previous;toast('Could not clear preview records.');return}try{indexedDB.deleteDatabase('madden-central-clips')}catch(e){}modal.close();render();toast('Preview data reset.')}
 async function accountAction(){if(LIVE){show('Your account','<p class="muted">Signed in as '+esc(me)+'</p><div class="controls"><button onclick="showUpdates(true)">What&#39;s new</button><button onclick="openPasswordChange()">Change password</button><button onclick="signOutLeague()">Sign out</button></div>')}else show('Switch preview player','<p class="muted">Test the site as any of the three members. This is not a real login.</p><div class="controls">'+PLAYERS.map(p=>'<button onclick="me=\''+p.name+'\';modal.close();render()">'+p.name+'</button>').join('')+'</div><div class="divider"></div><button onclick="resetPreview()">Reset preview data</button>')}
