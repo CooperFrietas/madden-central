@@ -128,6 +128,30 @@
 @media(max-width:700px){.career-list{grid-template-columns:1fr}.career-record{padding:12px}.career-games button{min-height:44px;font-size:13px}}
 .achievement-picker{display:flex;align-items:center;gap:10px;font-size:14px}.achievement-picker select{min-width:138px;max-width:100%;font-weight:700}
 @media(max-width:520px){.achievement-picker{gap:8px;margin-left:auto}.achievement-picker select{min-width:110px;font-size:16px;min-height:44px}}
+
+/* Compact news next to the main banner. */
+.home-feature{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.home-feature .hero{min-width:0;min-height:300px}
+.home-feature .hero-copy{max-width:100%}
+.home-news{min-width:0;padding:17px;display:flex;flex-direction:column;gap:9px}
+.home-news .section-title{margin:0 0 3px;gap:8px;flex-wrap:wrap}
+.home-news h2{margin:0;font-size:21px}
+.home-news .section-title button{font-size:13px;padding:7px 10px}
+.news-card{border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:9px;background:#101c2d;padding:14px;min-width:0}
+.news-card.news-record{border-left-color:var(--accent)}
+.news-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.news-type{color:var(--blue);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px}
+.news-record .news-type{color:var(--accent)}
+.news-card h3{font-size:18px;line-height:1.35;margin:7px 0 4px;overflow-wrap:anywhere}
+.news-card p{font-size:14px;margin:5px 0 8px;overflow-wrap:anywhere}
+.news-records{margin:8px 0;padding-left:20px;color:var(--ink);font-size:14px}
+.news-feed{display:grid;gap:10px}
+.news-boxscore{font-size:12px;padding:5px 9px;margin-top:5px}
+.home-news .news-card{padding:10px}
+.home-news .news-card h3{font-size:16px}
+.home-news .news-card p{font-size:13px;color:var(--muted)}
+@media(max-width:900px){.home-feature{grid-template-columns:1fr}.home-feature .hero{min-height:unset}}
+@media(max-width:700px){nav button:nth-child(n+5){grid-column:span 3}.home-news{padding:14px}.news-boxscore{min-height:44px}.home-feature .hero{min-height:0}}
 </style></head><body>
 <header><div class="brand"><div class="shield">MC</div><div> MADDEN CENTRAL<small>RIVALRY LEAGUE · SEASON ONE</small></div></div><div class="head-actions"><small id="connection">Private league</small><button class="hide" id="account" onclick="accountAction()">Account</button><button class="primary hide" id="add" onclick="openGame()">+ Submit game</button></div></header>
 <div class="shell hide" id="shell"><aside><nav id="nav"></nav><div class="sidebar-note"><small>SEASON START</small><p><strong>DEC 25, 2026</strong></p><small>Madden 27 / 28<br>Xbox + PlayStation</small></div></aside><main id="main"></main></div>
@@ -167,7 +191,7 @@ window.addEventListener('resize',refreshTableHints);
 
 function askConfirm(message,acceptLabel='Confirm',title='Confirm action'){const d=$('confirmDialog');if(d.open)return Promise.resolve(false);$('confirmTitle').textContent=title;$('confirmMessage').textContent=message;$('confirmAccept').textContent=acceptLabel;return new Promise(resolve=>{let accepted=false;const finish=()=>{d.removeEventListener('close',finish);$('confirmAccept').onclick=null;$('confirmCancel').onclick=null;resolve(accepted)};d.addEventListener('close',finish);$('confirmAccept').onclick=()=>{accepted=true;d.close()};$('confirmCancel').onclick=()=>d.close();try{d.showModal()}catch(e){finish();toast('Unable to open confirmation. Open the downloaded HTML in Chrome.')}})}
 
-const navItems=[['Home','⌂'],['Players','♟'],['Standings','☷'],['Statistics','▥'],['Games','◈'],['Highlights','▶'],['Awards','★']];
+const navItems=[['Home','⌂'],['Players','♟'],['Standings','☷'],['Statistics','▥'],['Games','◈'],['Highlights','▶'],['Awards','★'],['News','▤']];
 const empty=(title,body)=>'<div class="empty"><strong>'+esc(title)+'</strong>'+esc(body)+'</div>';
 const allConfirmed=()=>db.games.filter(g=>g.status==='Final').sort((a,b)=>a.date.localeCompare(b.date)||a.created_at.localeCompare(b.created_at));
 const versionMatches=g=>versionFilter==='all'||versionOf(g)===versionFilter;
@@ -223,7 +247,7 @@ function updateSeasonCountdown(){
  if(c.ended){if(!el.querySelector('.countdown-complete'))el.innerHTML=countdownNumbers();return}
  for(const n of el.querySelectorAll('[data-countdown]')){const v=String(c[n.dataset.countdown]).padStart(2,'0');if(n.textContent!==v)n.textContent=v}
 }
-function home(){return '<div class="hero"><div class="hero-copy"><span class="season">2026–27 RIVALRY · SEASON ONE</span><h1>The rivalry<br>starts here.</h1><div class="muted">'+PLAYERS.map(p=>esc(p.name)).join(' vs. ')+' · December 25, 2026 – December 31, 2027</div></div></div>'+countdownPanel()+section('Player cards','<div class="grid">'+PLAYERS.map(playerCard).join('')+'</div>')+section('League standings',standings(),'<button onclick="go(\'Standings\')">Full standings</button>')+'<div class="two section"><div><div class="section-title"><h2>Recent games</h2><button onclick="go(\'Games\')">All games</button></div>'+(scopedGames().length?scopedGames().slice().sort((a,b)=>b.date.localeCompare(a.date)||b.created_at.localeCompare(a.created_at)).slice(0,3).map(gameCard).join(''):'<div class="panel">'+empty('No games recorded','Submit the first box score of Season One.')+'</div>')+'</div><div><div class="section-title"><h2>League activity</h2></div><div class="panel"><div class="grid" style="grid-template-columns:repeat(2,1fr)"><div><div class="stat">'+confirmed().length+'</div><div class="statlabel">Final games</div></div><div><div class="stat">'+db.highlights.length+'</div><div class="statlabel">Highlights</div></div></div><div class="divider"></div><h3>'+monthLabel(seasonDate().slice(0,7))+' · Play of the Month</h3><p class="muted">Nominate highlights and vote for the best play.</p><button onclick="go(\'Awards\')">View awards</button></div></div></div>'}
+function home(){return '<div class="home-feature"><div class="hero"><div class="hero-copy"><span class="season">2026–27 RIVALRY · SEASON ONE</span><h1>The rivalry<br>starts here.</h1><div class="muted">'+PLAYERS.map(p=>esc(p.name)).join(' vs. ')+' · December 25, 2026 – December 31, 2027</div></div></div>'+homeNews()+'</div>'+countdownPanel()+section('Player cards','<div class="grid">'+PLAYERS.map(playerCard).join('')+'</div>')+section('League standings',standings(),'<button onclick="go(\'Standings\')">Full standings</button>')+'<div class="two section"><div><div class="section-title"><h2>Recent games</h2><button onclick="go(\'Games\')">All games</button></div>'+(scopedGames().length?scopedGames().slice().sort((a,b)=>b.date.localeCompare(a.date)||b.created_at.localeCompare(a.created_at)).slice(0,3).map(gameCard).join(''):'<div class="panel">'+empty('No games recorded','Submit the first box score of Season One.')+'</div>')+'</div><div><div class="section-title"><h2>League activity</h2></div><div class="panel"><div class="grid" style="grid-template-columns:repeat(2,1fr)"><div><div class="stat">'+confirmed().length+'</div><div class="statlabel">Final games</div></div><div><div class="stat">'+db.highlights.length+'</div><div class="statlabel">Highlights</div></div></div><div class="divider"></div><h3>'+monthLabel(seasonDate().slice(0,7))+' · Play of the Month</h3><p class="muted">Nominate highlights and vote for the best play.</p><button onclick="go(\'Awards\')">View awards</button></div></div></div>'}
 function profile(p){selectedPlayer=p;go('Players')}
 function players(){if(!selectedPlayer)return '<h1>Players</h1><p class="muted">Choose a player to view their season and achievements.</p><div class="grid">'+PLAYERS.map(playerCard).join('')+'</div>';let p=PLAYERS.find(x=>x.name===selectedPlayer),s=summary(p.name);return '<button onclick="selectedPlayer=\'\';render()">All players</button>'+section(p.name+' · '+p.platform,'<div class="grid">'+playerCard(p)+'<div class="panel"><small>Points per game</small><div class="stat">'+fmt(s.n?s.pf/s.n:null)+'</div><small>Points allowed per game</small><div class="stat">'+fmt(s.n?s.pa/s.n:null)+'</div></div><div class="panel"><small>Longest win streak</small><div class="stat">'+s.best+'</div><small>Point differential</small><div class="stat">'+diff(s.diff)+'</div></div></div>')+section('Passing overview',passingPanel(s))+section('Season stats',statTable(s))+section('Personal career records',careerRecordPanel(p.name))+section('All-season achievements',achievements(p.name))+section('Game history',scopedGames().filter(g=>side(g,p.name)).slice().reverse().map(gameCard).join('')||'<div class="panel">'+empty('No games yet','This player has not submitted any games.')+'</div>')}
 function passingPanel(s){let z=s.passing;return '<div class="grid passing-grid">'+[['Completions / attempts',z.paired?z.completions+'/'+z.attempts:'—'],['Completion percentage',percent(z.pct)],['Yards / attempt',z.ypa==null?'—':z.ypa.toFixed(1)],['Passing yards',fmt(s.totals.pass_yards)],['Passing TDs',fmt(s.totals.pass_td)],['Interceptions thrown',fmt(s.totals.int_thrown)]].map(([l,v])=>'<div class="panel"><div class="stat">'+v+'</div><small>'+l+'</small></div>').join('')+'</div><small class="muted">Completion rate uses '+z.paired+' paired box scores; yards per attempt uses '+z.yardGames+' paired box scores.</small>'}
@@ -316,8 +340,63 @@ function careerRecordPanel(player=null){
 }
 
 function records(){let g=confirmed(),big=g.slice().sort((a,b)=>Math.abs(b.score_a-b.score_b)-Math.abs(a.score_a-a.score_b))[0],high=g.slice().sort((a,b)=>(b.score_a+b.score_b)-(a.score_a+a.score_b))[0],close=g.slice().sort((a,b)=>Math.abs(a.score_a-a.score_b)-Math.abs(b.score_a-b.score_b))[0];return '<div class="grid">'+[['Largest margin',big,big?Math.abs(big.score_a-big.score_b):null],['Highest total score',high,high?high.score_a+high.score_b:null],['Closest game',close,close?Math.abs(close.score_a-close.score_b):null]].map(([title,x,v])=>'<div class="panel"><small>'+title+'</small><div class="stat">'+fmt(v)+'</div><small>'+(x?esc(x.player_a)+' vs. '+esc(x.player_b):'No games yet')+'</small></div>').join('')+'</div>'}
+// Rebuild the news from verified games in chronological order; no separate database or AI service.
+function leagueNews(){
+ const rows=PLAYERS.map(p=>({p:p.name,w:0,l:0,t:0,n:0,diff:0,pct:null,run:0,best:0}));
+ const byName=new Map(rows.map(r=>[r.p,r]));
+ const peaks=new Map(),items=[];
+ let longest=0;
+ const leader=()=>{const first=rows.filter(r=>leagueRank(r,rows)===1);return first.length===1?first[0].p:null};
+ for(const g of allConfirmed().filter(g=>inSeason(g.date))){
+  const a=byName.get(g.player_a),b=byName.get(g.player_b);
+  if(!a||!b||a===b)continue;
+  const prevLeader=leader(),previousLongest=longest,notes=[],recordNotes=[];
+  const entries=[['a','b',a],['b','a',b]].map(([s,o,r])=>({player:r.p,team:g['team_'+s],game:g,points:g['score_'+s],margin:g['score_'+s]-g['score_'+o],stats:g['stats_'+s]||{},row:r}));
+  const title=g.score_a===g.score_b?g.player_a+' and '+g.player_b+' tie '+g.score_a+'–'+g.score_b:(g.score_a>g.score_b?g.player_a+' defeats '+g.player_b+' '+g.score_a+'–'+g.score_b:g.player_b+' defeats '+g.player_a+' '+g.score_b+'–'+g.score_a);
+  for(const e of entries){
+   const r=e.row;r.n++;r.diff+=e.margin;
+   if(e.margin>0){r.w++;r.run++;r.best=Math.max(r.best,r.run);if(r.run===3||(r.run>=5&&r.run%5===0))notes.push(r.p+' has won '+r.run+' straight games.')}
+   else{r.run=0;if(e.margin===0)r.t++;else r.l++}
+   r.pct=(r.w+r.t*.5)/r.n;
+  }
+  // Compare both sides with the record before this game, not with each other mid-game.
+  for(const [key,label,metric] of CAREER_METRICS){
+   const values=entries.map(e=>({e,v:metric(e)})).filter(x=>Number.isFinite(x.v));
+   if(!values.length)continue;
+   const max=Math.max(...values.map(x=>x.v)),prev=peaks.get(key);
+   if(prev!==undefined&&max>prev){
+    const names=values.filter(x=>x.v===max).map(x=>x.e.player).join(' & ');
+    recordNotes.push(names+' · '+label+' — '+(key==='completion'?percent(max):fmt(max)));
+   }
+   if(prev===undefined||max>prev)peaks.set(key,max);
+  }
+  longest=Math.max(...rows.map(r=>r.best),0);
+  if(previousLongest>0&&longest>previousLongest)recordNotes.push(rows.filter(r=>r.best===longest).map(r=>r.p).join(' & ')+' · Longest winning streak — '+longest);
+  const newLeader=leader();
+  if(newLeader&&newLeader!==prevLeader)notes.push(newLeader+' '+(prevLeader?'takes over':'moves into')+' first place ('+record(byName.get(newLeader))+').');
+  else if(prevLeader&&!newLeader)notes.push('First place is now tied.');
+  items.push({id:g.id,date:g.date,version:versionOf(g),title,notes,recordNotes,teams:g.team_a+' vs. '+g.team_b});
+ }
+ return items.reverse();
+}
+let newsLimit=25;
+function newsCard(n,compact=false){
+ const important=n.recordNotes.length>0;
+ const tags=important?'Record broken':n.notes.length?'League update':'Final score';
+ const detail=compact?(important?n.recordNotes[0]:n.notes[0]||''):'';
+ return '<article class="news-card '+(important?'news-record':'')+'"><div class="news-meta"><span class="news-type">'+tags+'</span><small>'+dateFmt(n.date)+(compact?'':' · '+esc(n.version))+'</small></div><h3>'+esc(n.title)+'</h3>'+(compact?(detail?'<p>'+esc(detail)+'</p>':''):'<p class="muted">'+esc(n.teams)+'</p>'+n.notes.map(s=>'<p>'+esc(s)+'</p>').join('')+(important?'<ul class="news-records">'+n.recordNotes.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>':''))+'<button class="news-boxscore" onclick="gameDetail(\''+esc(n.id)+'\')">Box score</button></article>';
+}
+function homeNews(){
+ const items=leagueNews();
+ return '<section class="home-news panel" aria-label="Latest league news"><div class="section-title"><h2>League news</h2><button onclick="go(\'News\')">All news</button></div>'+(items.length?items.slice(0,2).map(n=>newsCard(n,true)).join(''):empty('Waiting for kickoff','Headlines will appear after the first verified game.'))+'</section>';
+}
+function newsPage(){
+ const items=leagueNews();
+ return '<h1>League News</h1><p class="muted">Season One · Both Madden versions. Headlines are generated from verified results in game-date order. Records and rankings are recalculated if a result changes.</p><div class="news-feed">'+(items.length?items.slice(0,newsLimit).map(n=>newsCard(n)).join(''):empty('No headlines yet','Confirm a game to start your league news feed.'))+'</div>'+(items.length>newsLimit?'<div class="section"><button onclick="newsLimit+=25;render()">Show older news</button></div>':'');
+}
+
 function go(p){page=p;render();window.scrollTo(0,0)}
-function render(){if(!me)return;$('nav').innerHTML=navItems.map(([n,i])=>'<button class="'+(page===n?'active':'')+'" onclick="'+(n==='Players'?'selectedPlayer=\'\';':'')+'go(\''+n+'\')"><span>'+i+'</span>'+n+'</button>').join('');$('connection').textContent=LIVE?'Private shared league':'Local preview · not shared';$('account').textContent=LIVE?me+' · Account':'Preview as '+me;$('main').innerHTML=page==='Home'?home():page==='Players'?players():page==='Standings'?'<h1>Standings</h1><p class="muted">Ranked by win percentage, then wins, then point differential. Ties count as half a win.</p>'+standings()+section('Head-to-head rivalries',headToHead())+section('League records',records())+section('Career records',careerRecordPanel()):page==='Statistics'?statistics():page==='Games'?games():page==='Highlights'?highlights():awards();if(!['Highlights','Awards'].includes(page))$('main').insertAdjacentHTML('afterbegin',versionControl());if(!LIVE)$('main').insertAdjacentHTML('afterbegin','<div class="notice" style="margin-top:0">Preview mode · Games, votes and clips are saved only in this browser. Switch players to test verification. No data is shared yet.</div>');refreshTableHints()}
+function render(){if(!me)return;$('nav').innerHTML=navItems.map(([n,i])=>'<button class="'+(page===n?'active':'')+'" onclick="'+(n==='Players'?'selectedPlayer=\'\';':'')+'go(\''+n+'\')"><span>'+i+'</span>'+n+'</button>').join('');$('connection').textContent=LIVE?'Private shared league':'Local preview · not shared';$('account').textContent=LIVE?me+' · Account':'Preview as '+me;$('main').innerHTML=page==='Home'?home():page==='Players'?players():page==='Standings'?'<h1>Standings</h1><p class="muted">Ranked by win percentage, then wins, then point differential. Ties count as half a win.</p>'+standings()+section('Head-to-head rivalries',headToHead())+section('League records',records())+section('Career records',careerRecordPanel()):page==='Statistics'?statistics():page==='Games'?games():page==='Highlights'?highlights():page==='News'?newsPage():awards();if(!['Highlights','Awards','News'].includes(page))$('main').insertAdjacentHTML('afterbegin',versionControl());if(!LIVE)$('main').insertAdjacentHTML('afterbegin','<div class="notice" style="margin-top:0">Preview mode · Games, votes and clips are saved only in this browser. Switch players to test verification. No data is shared yet.</div>');refreshTableHints()}
 async function refresh(){const res=await Promise.all(['games','highlights','votes'].map(t=>sb.from(t).select('*')));let roster=await sb.from('members').select('name,gaming_username,platform,display_order').order('display_order',{ascending:true});if(roster.error)throw roster.error;if(roster.data.length!==3||roster.data.some(m=>!m.platform))throw new Error('League roster setup is incomplete.');PLAYERS=roster.data.map(m=>({name:m.name,username:m.gaming_username||'',platform:m.platform}));for(let i=0;i<res.length;i++){if(res[i].error)throw res[i].error;db[['games','highlights','votes'][i]]=res[i].data||[]}}
 
 // Append each future release with a higher integer version. The dismissal is private to the device/account.
@@ -328,7 +407,8 @@ const RELEASE_NOTES=[
  {version:4,date:'Dec 25, 2026',title:'New update announcements',body:'See what has changed when you open Madden Central after an update. Review announcements anytime from your account.'},
  {version:5,date:'Dec 25, 2026',title:'Season countdown',body:'The homepage now counts down to the end of Season One, December 31, 2027, Eastern Time.'},
  {version:6,date:'Dec 25, 2026',title:'Career records',body:'See the league’s best verified single-game performances in Standings and personal career records in each player profile. Both Madden versions count, including ties.'},
- {version:7,date:'Dec 25, 2026',title:'A cleaner Awards page',body:'Career records now appear in Awards. Choose a player from the achievements dropdown to view one collection at a time.'}
+ {version:7,date:'Dec 25, 2026',title:'A cleaner Awards page',body:'Career records now appear in Awards. Choose a player from the achievements dropdown to view one collection at a time.'},
+ {version:8,date:'Dec 25, 2026',title:'League News',body:'Verified games now create automatic headlines, record-breaking stories and standings updates. Read the latest news beside the homepage banner or open the full News tab.'}
 ];
 const latestRelease=Math.max(...RELEASE_NOTES.map(r=>r.version));
 let updateAccount=null,openUpdateAccount=null;
