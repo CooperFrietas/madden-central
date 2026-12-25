@@ -169,12 +169,39 @@
 .trophy-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:700px){.achievement-toast{top:auto;right:12px;left:12px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:auto;grid-template-columns:48px minmax(0,1fr) 44px;gap:9px;padding:12px 8px 12px 12px}.trophy-icon{width:48px;height:48px;font-size:27px}.trophy-close{min-height:44px;min-width:44px}.trophy-name{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.trophy-visible,.trophy-visible .trophy-icon{animation:none}}
+
+/* Gold award ceremony. Deliberately separate from the compact achievement toast. */
+#awardRevealDialog{position:fixed;width:min(540px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid #c99d54;border-radius:18px;background:#101b2d;color:var(--ink);overflow:auto;box-shadow:0 24px 100px #000b}
+#awardRevealDialog::backdrop{background:#050a13d9}
+.award-reveal-inner{position:relative;isolation:isolate;text-align:center;padding:28px 24px 24px;overflow:hidden;background:radial-gradient(ellipse at 50% 15%,#74552475,transparent 60%),#111d30}
+.award-reveal-mode{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:800;color:#efc65a}
+.award-reveal-period{font-size:14px;color:#bdc9d8;margin:7px 0 4px}
+.award-reveal-category{font-size:clamp(21px,5vw,30px);line-height:1.2;margin:4px 0 14px;color:#fff}
+.award-reveal-icon{display:grid;place-items:center;margin:0 auto 15px;font-size:68px;line-height:1;width:120px;height:120px;border:1px solid #edbd64;border-radius:50%;background:radial-gradient(circle,#433421,#101b2c 80%);box-shadow:0 0 45px #efc65a44}
+.award-reveal-winner{font-size:clamp(25px,6vw,42px);font-weight:950;line-height:1.13;color:#ffe1a4;margin:8px 0;overflow-wrap:anywhere}
+.award-reveal-detail{font-size:14px;color:var(--muted);margin:8px 0 22px;overflow-wrap:anywhere}
+.award-reveal-close{width:100%;background:#e8b75d;color:#131c28;border-color:#e8b75d;min-height:44px}
+#awardRevealDialog[open] .award-reveal-icon{animation:award-cup .65s cubic-bezier(.2,.8,.2,1) both}
+#awardRevealDialog[open] .award-reveal-winner{animation:award-name .5s .45s both}
+@keyframes award-cup{from{transform:translateY(18px) scale(.65);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes award-name{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+.award-confetti{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.award-confetti i{position:absolute;left:var(--x);top:-14px;width:6px;height:13px;background:var(--piece);border-radius:2px;opacity:0}
+#awardRevealDialog[open] .award-confetti i{animation:award-confetti 1.7s var(--delay) ease-in both}
+@keyframes award-confetti{0%{opacity:0;transform:translateY(-10px) rotate(0)}15%{opacity:.75}85%{opacity:.65}100%{opacity:0;transform:translateY(530px) rotate(var(--angle))}}
+.award-reveal-status{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px;margin:12px 0 16px;border:1px solid #705739;border-radius:9px;background:#1e2939}
+.award-reveal-status strong{font-size:14px;color:#f0c77e;display:block}
+.award-reveal-status small{display:block;color:var(--muted);margin-top:4px}
+.award-reveal-status button{font-size:13px}
+@media(max-width:520px){.award-reveal-inner{padding:22px 16px 16px}.award-reveal-icon{width:100px;height:100px;font-size:56px}.award-reveal-status button{min-height:44px}.award-reveal-status{align-items:stretch}.award-reveal-status>div{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){#awardRevealDialog[open] .award-reveal-icon,#awardRevealDialog[open] .award-reveal-winner{animation:none}#awardRevealDialog[open] .award-confetti i{animation:none}}
 </style></head><body>
 <header><div class="brand"><div class="shield">MC</div><div> MADDEN CENTRAL<small>RIVALRY LEAGUE · SEASON ONE</small></div></div><div class="head-actions"><small id="connection">Private league</small><button class="hide" id="account" onclick="accountAction()">Account</button><button class="primary hide" id="add" onclick="openGame()">+ Submit game</button></div></header>
 <div class="shell hide" id="shell"><aside><nav id="nav"></nav><div class="sidebar-note"><small>SEASON START</small><p><strong>DEC 25, 2026</strong></p><small>Madden 27 / 28<br>Xbox + PlayStation</small></div></aside><main id="main"></main></div>
 <div class="auth panel" id="auth"><h1>League sign-in</h1><p class="muted">Private league access for invited members.</p><form id="login" method="post" onsubmit="return false;"><label class="field">Email<input id="loginEmail" type="email" required autocomplete="username"></label><label class="field">Password<input id="loginPassword" type="password" required autocomplete="current-password"></label><button class="primary" type="button" id="signInBtn" onclick="loginLeague()">Sign in</button><p id="loginMessage" class="muted" role="status" aria-live="polite">Connecting to the private league…</p><noscript>This website requires JavaScript. Open the downloaded file in Chrome or Safari.</noscript></form></div>
 <dialog id="modal"><div class="dialoghead"><h2 id="modalTitle"></h2><button aria-label="Close" onclick="modal.close()">×</button></div><div id="modalBody"></div></dialog>
 <dialog id="updatesDialog" aria-labelledby="updatesTitle"><div class="update-head"><img src="./apple-touch-icon.png?v=1" alt=""><div><small style="color:var(--accent);font-weight:800">MADDEN CENTRAL</small><h2 id="updatesTitle">What's new</h2></div></div><div id="updateNotes" class="update-list"></div><button id="updatesDismiss" class="primary" type="button" onclick="dismissUpdates()">Got it</button></dialog>
+<dialog id="awardRevealDialog" aria-labelledby="awardRevealCategory"><div class="award-reveal-inner"><div class="award-confetti" id="awardRevealConfetti" aria-hidden="true"></div><div id="awardRevealMode" class="award-reveal-mode"></div><div id="awardRevealPeriod" class="award-reveal-period"></div><h2 class="award-reveal-category" id="awardRevealCategory"></h2><div class="award-reveal-icon" aria-hidden="true">🏆</div><div id="awardRevealWinner" class="award-reveal-winner"></div><p id="awardRevealDetail" class="award-reveal-detail"></p><button class="award-reveal-close" type="button" onclick="$('awardRevealDialog').close()">Continue</button></div></dialog>
 <dialog id="confirmDialog" aria-labelledby="confirmTitle" style="max-width:470px"><h2 id="confirmTitle">Confirm action</h2><p id="confirmMessage"></p><div class="controls"><button id="confirmCancel" type="button" autofocus>Cancel</button><button id="confirmAccept" type="button" class="primary">Confirm</button></div></dialog>
 <div id="toast" class="toast hide" role="status"></div>
 
@@ -309,13 +336,92 @@ function highlights(){return '<div class="section-title"><div><h1>Highlights</h1
 function openHighlight(){show('Add highlight','<form id="highlightForm">'+field('Title','title','text','required maxlength="100"')+field('Date','date','date','required min="'+START+'" max="'+END+'" value="'+seasonDate()+'"')+'<label class="field">Description<textarea name="description" maxlength="500" rows="2"></textarea></label><label class="field">Game (optional)<select name="game_title" onchange="highlightMatchField()"><option value="">Choose game (optional)</option>'+HIGHLIGHT_GAMES.map(t=>'<option>'+t+'</option>').join('')+'</select></label><div id="highlightMatch" hidden><label class="field">Link Madden match (optional)<select name="game_id" disabled><option value="">Not linked</option>'+db.games.filter(g=>g.status==='Final'&&versionOf(g)==='Madden NFL 27').map(g=>'<option value="'+esc(g.id)+'">'+esc(g.player_a)+' '+g.score_a+'–'+g.score_b+' '+esc(g.player_b)+' · '+g.date+'</option>').join('')+'</select></label></div>'+field('Video link (optional)','url','url','placeholder="https://…"')+'<label class="field">Video upload (optional, MP4/WebM/MOV, max 50 MB)<input type="file" name="clip" accept="video/mp4,video/webm,video/quicktime"></label><p class="muted">Add a link, a video file, or both. Only share clips the three members are allowed to view.</p><button id="highlightSubmit" class="primary" type="button" onclick="saveHighlight()">Save highlight</button><p id="clipError" class="error" role="alert" aria-live="assertive"></p></form>');$('highlightForm').onsubmit=e=>{e.preventDefault();saveHighlight()}}
 async function saveHighlight(){const form=$('highlightForm'),b=$('highlightSubmit'),errBox=$('clipError');if(!form||!b||b.disabled)return;errBox.textContent='';const invalid=Array.from(form.elements).find(el=>el.validity&&!el.validity.valid);if(invalid){let label=invalid.closest('label')?.childNodes[0]?.textContent?.trim()||invalid.name||'Required field';errBox.textContent=label+': '+invalid.validationMessage;return}b.disabled=true;b.textContent='Saving…';let uploaded=null,localUploaded=null;try{let f=new FormData(form),clip=f.get('clip'),url=String(f.get('url')||'').trim(),h={id:id(),title:String(f.get('title')||'').trim(),date:f.get('date'),description:f.get('description'),game_title:f.get('game_title')||null,game_id:f.get('game_title')==='Madden 27'?(f.get('game_id')||null):null,url:url||null,file_path:null,author:me,created_at:new Date().toISOString()};if(!h.title)throw Error('Add a title.');if(h.game_title&&!HIGHLIGHT_GAMES.includes(h.game_title))throw Error('Choose Madden 27 or NCAA 27.');if(h.game_id&&!db.games.some(g=>g.id===h.game_id&&g.status==='Final'&&versionOf(g)==='Madden NFL 27'))throw Error('Choose a verified Madden 27 match.');if(!h.date||h.date<START||h.date>END)throw Error('Choose a date from December 25, 2026 through December 31, 2027.');if(url&&!safeURL(url))throw Error('Use a valid HTTP or HTTPS link.');if(!url&&!clip?.size)throw Error('Add a clip link or upload a video.');if(clip?.size>50*1024*1024)throw Error('Video is too large. Use a clip under 50 MB or a link.');if(clip?.size){let type=clip.type||({'mp4':'video/mp4','webm':'video/webm','mov':'video/quicktime'}[clip.name.split('.').pop().toLowerCase()]||'');if(!['video/mp4','video/webm','video/quicktime'].includes(type))throw Error('Choose MP4, WebM or MOV.');if(LIVE){const {data}=await sb.auth.getUser();if(!data?.user)throw Error('Sign in again.');h.file_path=data.user.id+'/'+h.id+'.'+({'video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov'}[type]);let {error}=await sb.storage.from('league-clips').upload(h.file_path,clip,{contentType:type});if(error)throw error;uploaded=h.file_path}else{h.file_path=h.id;try{await putClip(h.id,clip);localUploaded=h.id}catch(e){throw Error('Browser could not store this clip. Open the downloaded HTML in Chrome, use a smaller video, or use a shareable link.')}}}if(LIVE){let {error}=await sb.from('highlights').insert(h);if(error)throw error;uploaded=null;await refresh()}else{db.highlights.push(h);try{persist()}catch(e){db.highlights.pop();throw Error('Browser blocked local saving. Open the downloaded HTML in Chrome and try again. No highlight was saved.')}localUploaded=null}modal.close();go('Highlights');toast('Highlight saved.')}catch(err){errBox.textContent=err.message||'Could not save highlight.';if(uploaded)try{await sb.storage.from('league-clips').remove([uploaded])}catch(e){}if(localUploaded)try{await removeClip(localUploaded)}catch(e){}}finally{b.disabled=false;b.textContent='Save highlight'}}
 const MONTHS=['2026-12',...Array.from({length:12},(_,i)=>'2027-'+String(i+1).padStart(2,'0'))];
-function candidates(){let inPeriod=d=>awardPeriod==='2027'?inSeason(d):d.startsWith(awardPeriod);if(awardCategory.startsWith('Play of '))return db.highlights.filter(h=>inPeriod(h.date)).map(h=>({id:h.id,title:h.title,sub:h.author}));if(awardCategory.startsWith('Game of '))return allConfirmed().filter(g=>inPeriod(g.date)).map(g=>({id:g.id,title:g.player_a+' '+g.score_a+'–'+g.score_b+' '+g.player_b,sub:dateFmt(g.date)}));return PLAYERS.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>({id:p.name,title:p.name,sub:p.platform}))}
+function awardCandidates(period,category){let inPeriod=d=>period==='2027'?inSeason(d):d.startsWith(period);if(category.startsWith('Play of '))return db.highlights.filter(h=>inPeriod(h.date)).map(h=>({id:h.id,title:h.title,sub:h.author}));if(category.startsWith('Game of '))return allConfirmed().filter(g=>inPeriod(g.date)).map(g=>({id:g.id,title:g.player_a+' '+g.score_a+'–'+g.score_b+' '+g.player_b,sub:dateFmt(g.date)}));return PLAYERS.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>({id:p.name,title:p.name,sub:p.platform}))}
+function candidates(){return awardCandidates(awardPeriod,awardCategory)}
+// Results are derived from the existing votes. Votes remain editable; a changed winner is a new reveal.
+function awardOutcome(period,category,now=new Date()){
+ const annual=period==='2027',periodLabel=annual?'Season One':monthLabel(period);
+ const ended=annual?leagueDate(now)>END:leagueDate(now).slice(0,7)>period;
+ const c=awardCandidates(period,category),eligible=new Set(c.map(x=>x.id)),roster=new Set(PLAYERS.map(p=>p.name));
+ const valid=new Map();
+ for(const v of db.votes)if(v.period===period&&v.category===category&&roster.has(v.voter)&&eligible.has(v.candidate))valid.set(v.voter,v);
+ const votes=[...valid.values()];
+ const counts=c.map(x=>({...x,count:votes.filter(v=>v.candidate===x.id).length})).sort((a,b)=>b.count-a.count);
+ const leaders=counts.filter(x=>x.count>0&&x.count===counts[0]?.count);
+ const winner=ended&&roster.size===3&&votes.length===3&&leaders.length===1?leaders[0]:null;
+ return {period,category,periodLabel,ended,votes,counts,leaders,winner};
+}
+function awardRevealId(o){return JSON.stringify([o.period,o.category,o.winner.id])}
+function decidedAwards(now=new Date()){
+ const out=[];
+ for(const period of [...MONTHS,'2027']){
+  if(period==='2027'?leagueDate(now)<=END:leagueDate(now).slice(0,7)<=period)continue;
+  for(const type of ['Play','Game','Player']){
+   const o=awardOutcome(period,type+' of the '+(period==='2027'?'Year':'Month'),now);
+   if(o.winner)out.push(o);
+  }
+ }
+ return out;
+}
+const awardRevealMemory=new Map();
+const awardRevealKey=account=>'madden-central-award-reveals:season-one:'+account;
+function seenAwardReveals(account){
+ let saved=[];try{const v=JSON.parse(localStorage.getItem(awardRevealKey(account))||'[]');if(Array.isArray(v))saved=v.filter(x=>typeof x==='string')}catch{}
+ return new Set([...saved,...(awardRevealMemory.get(account)||[])]);
+}
+function rememberAwardReveal(account,o){
+ const seen=seenAwardReveals(account);seen.add(awardRevealId(o));awardRevealMemory.set(account,seen);
+ try{localStorage.setItem(awardRevealKey(account),JSON.stringify([...seen]))}catch{}
+}
+let awardRevealTimer=null,awardRevealAccount=null;
+function clearAwardReveals(){
+ clearTimeout(awardRevealTimer);awardRevealTimer=null;awardRevealAccount=null;
+ if($('awardRevealDialog').open)$('awardRevealDialog').close();
+}
+function checkAwardReveals(){
+ if(!me||!updateAccount)return;
+ if(awardRevealAccount!==updateAccount){clearAwardReveals();awardRevealAccount=updateAccount}
+ const seen=seenAwardReveals(updateAccount);
+ if(!awardRevealTimer&&!$('awardRevealDialog').open&&decidedAwards().some(o=>!seen.has(awardRevealId(o))))awardRevealTimer=setTimeout(pumpAwardReveals,650);
+}
+function pumpAwardReveals(){
+ awardRevealTimer=null;
+ if(!me||!updateAccount||awardRevealAccount!==updateAccount)return;
+ const seen=seenAwardReveals(updateAccount),next=decidedAwards().find(o=>!seen.has(awardRevealId(o)));
+ if(!next)return;
+ if(trophyBlocked()||trophyActive||trophyTimer){awardRevealTimer=setTimeout(pumpAwardReveals,650);return}
+ openAwardReveal(next);
+}
+function awardRevealConfetti(){
+ return Array.from({length:18},(_,i)=>'<i style="--x:'+((i*37+9)%100)+'%;--delay:'+(i%7)*.07+'s;--angle:'+((i*43)%360)+'deg;--piece:'+['#efc65a','#ffdda0','#c48e55','#71aaff'][i%4]+'"></i>').join('');
+}
+function openAwardReveal(o,preview=false){
+ if(!me||(!preview&&!o.winner))return;
+ const d=$('awardRevealDialog');if(d.open)return;
+ $('awardRevealMode').textContent=preview?'Animation preview · no award decided':'Madden Central · Award winner';
+ $('awardRevealPeriod').textContent=o.periodLabel;
+ $('awardRevealCategory').textContent=o.category;
+ $('awardRevealWinner').textContent=preview?'Sample winner':o.winner.title;
+ $('awardRevealDetail').textContent=preview?'This is only a preview. No votes or records are changed.':o.winner.count+' of 3 votes · '+o.winner.sub;
+ $('awardRevealConfetti').innerHTML=awardRevealConfetti();
+ d.showModal();
+ if(!preview&&updateAccount)rememberAwardReveal(updateAccount,o);
+}
+function previewSelectedAward(){
+ const o=awardOutcome(awardPeriod,awardCategory);
+ openAwardReveal(o,!o.winner);
+}
+function awardRevealStatus(o){
+ const label=o.winner?'Winner: '+o.winner.title:!o.ended?'Winner reveal unlocks after the voting period ends.':o.votes.length<3?'Waiting for all three votes.':'No clear winner yet. A tied result will not trigger a reveal.';
+ return '<div class="award-reveal-status"><div><strong>'+esc(label)+'</strong>'+(o.winner?'<small>Current result · '+o.winner.count+' of 3 votes</small>':'')+'</div><button type="button" onclick="previewSelectedAward()">'+(o.winner?'Replay reveal':'Preview animation')+'</button></div>';
+}
+
 function awardAchievementPicker(){
  if(!PLAYERS.some(p=>p.name===awardAchievementPlayer))awardAchievementPlayer=PLAYERS.find(p=>p.name===me)?.name||PLAYERS[0]?.name||'';
  const options=PLAYERS.map(p=>'<option value="'+esc(p.name)+'" '+(p.name===awardAchievementPlayer?'selected':'')+'>'+esc(p.name)+'</option>').join('');
  return '<section class="section"><div class="section-title"><h2>Achievements</h2><label class="achievement-picker"><span class="muted">Player</span><select aria-label="Achievements player" onchange="awardAchievementPlayer=this.value;render()">'+options+'</select></label></div>'+(awardAchievementPlayer?achievements(awardAchievementPlayer):'')+'</section>';
 }
-function awards(){let annual=awardPeriod==='2027';if(annual!==awardCategory.endsWith('Year'))awardCategory=awardCategory.replace(/(?:Month|Year)$/,(annual?'Year':'Month'));let c=candidates(),votes=db.votes.filter(v=>v.period===awardPeriod&&v.category===awardCategory&&c.some(candidate=>candidate.id===v.candidate)),mine=votes.find(v=>v.voter===me),counts=c.map(x=>({...x,count:votes.filter(v=>v.candidate===x.id).length})).sort((a,b)=>b.count-a.count),winners=counts.filter(x=>x.count>0&&x.count===counts[0]?.count);return '<h1>Awards & achievements</h1><p class="muted">One vote per player per category. Voting stays open for the selected period; results are provisional until all three vote and a clear winner exists.</p><div class="panel"><div class="controls"><label>Period</label><select aria-label="Period" onchange="awardPeriod=this.value;render()">'+MONTHS.map((m,i)=>'<option value="'+m+'" '+(awardPeriod===m?'selected':'')+'>'+monthLabel(m)+'</option>').join('')+'<option value="2027" '+(annual?'selected':'')+'>Full Season One (Dec 2026–Dec 2027)</option></select><select aria-label="Award" onchange="awardCategory=this.value;render()">'+['Play','Game','Player'].map(x=>{let v=x+' of the '+(annual?'Year':'Month');return '<option '+(v===awardCategory?'selected':'')+'>'+v+'</option>'}).join('')+'</select></div><div class="divider"></div><h2>'+esc(awardCategory)+'</h2><p class="muted">'+votes.length+' / 3 votes'+(winners.length?' · '+(winners.length>1?'Tied leaders: ':'Leader: ')+winners.map(x=>esc(x.title)).join(', '):'')+'</p>'+(counts.length?counts.map(x=>'<div class="section-title"><div><strong>'+esc(x.title)+'</strong><br><small>'+esc(x.sub)+'</small></div><div class="inline"><span>'+x.count+' vote'+(x.count===1?'':'s')+'</span><button class="'+(mine?.candidate===x.id?'primary':'')+'" onclick="voteFor(\''+esc(x.id)+'\')">'+(mine?.candidate===x.id?'Voted':'Vote')+'</button></div></div><div class="divider"></div>').join(''):empty('No eligible nominations yet','Add highlights or confirm games to unlock voting.'))+'</div>'+section('Career records',careerRecordPanel())+awardAchievementPicker()}
+function awards(){let annual=awardPeriod==='2027';if(annual!==awardCategory.endsWith('Year'))awardCategory=awardCategory.replace(/(?:Month|Year)$/,(annual?'Year':'Month'));let outcome=awardOutcome(awardPeriod,awardCategory),{votes,counts,leaders:winners}=outcome,mine=votes.find(v=>v.voter===me);return '<h1>Awards & achievements</h1><p class="muted">One vote per player per category. A winner reveal requires the period to end, all three players to vote, and a clear winner. Votes remain editable.</p><div class="panel"><div class="controls"><label>Period</label><select aria-label="Period" onchange="awardPeriod=this.value;render()">'+MONTHS.map((m,i)=>'<option value="'+m+'" '+(awardPeriod===m?'selected':'')+'>'+monthLabel(m)+'</option>').join('')+'<option value="2027" '+(annual?'selected':'')+'>Full Season One (Dec 2026–Dec 2027)</option></select><select aria-label="Award" onchange="awardCategory=this.value;render()">'+['Play','Game','Player'].map(x=>{let v=x+' of the '+(annual?'Year':'Month');return '<option '+(v===awardCategory?'selected':'')+'>'+v+'</option>'}).join('')+'</select></div><div class="divider"></div><h2>'+esc(awardCategory)+'</h2><p class="muted">'+votes.length+' / 3 votes'+(winners.length?' · '+(winners.length>1?'Tied leaders: ':outcome.winner?'Winner: ':'Leader: ')+winners.map(x=>esc(x.title)).join(', '):'')+'</p>'+awardRevealStatus(outcome)+(counts.length?counts.map(x=>'<div class="section-title"><div><strong>'+esc(x.title)+'</strong><br><small>'+esc(x.sub)+'</small></div><div class="inline"><span>'+x.count+' vote'+(x.count===1?'':'s')+'</span><button class="'+(mine?.candidate===x.id?'primary':'')+'" onclick="voteFor(\''+esc(x.id)+'\')">'+(mine?.candidate===x.id?'Voted':'Vote')+'</button></div></div><div class="divider"></div>').join(''):empty('No eligible nominations yet','Add highlights or confirm games to unlock voting.'))+'</div>'+section('Career records',careerRecordPanel())+awardAchievementPicker()}
 async function voteFor(candidate){try{if(!candidates().some(c=>c.id===candidate))return;let v={period:awardPeriod,category:awardCategory,voter:me,candidate};if(LIVE){let {error}=await sb.from('votes').upsert(v,{onConflict:'period,category,voter'});if(error)throw error;await refresh()}else{db.votes=db.votes.filter(x=>!(x.period===v.period&&x.category===v.category&&x.voter===me));db.votes.push(v);persist()}render();toast('Vote saved.')}catch(e){toast(e.message)}}
 
 // Career records span verified games in Season One, independent of the Madden version filter.
@@ -435,7 +541,7 @@ function clearTrophyQueue(){
  const el=$('achievementToast');el.classList.remove('trophy-visible');el.hidden=true;
  $('trophyAnnouncement').textContent='';
 }
-function trophyBlocked(){return document.hidden||modal.open||$('confirmDialog').open||$('updatesDialog').open}
+function trophyBlocked(){return document.hidden||modal.open||$('confirmDialog').open||$('updatesDialog').open||$('awardRevealDialog').open}
 function checkTrophies(){
  if(!me||!updateAccount)return;
  if(trophyAccount!==updateAccount){clearTrophyQueue();trophyAccount=updateAccount}
@@ -471,7 +577,7 @@ function dismissTrophy(){
  if(trophyQueue.length)trophyTimer=setTimeout(pumpTrophyQueue,450);
 }
 
-function render(){if(!me)return;$('nav').innerHTML=navItems.map(([n,i])=>'<button class="'+(page===n?'active':'')+'" onclick="'+(n==='Players'?'selectedPlayer=\'\';':'')+'go(\''+n+'\')"><span>'+i+'</span>'+n+'</button>').join('');$('connection').textContent=LIVE?'Private shared league':'Local preview · not shared';$('account').textContent=LIVE?me+' · Account':'Preview as '+me;$('main').innerHTML=page==='Home'?home():page==='Players'?players():page==='Standings'?'<h1>Standings</h1><p class="muted">Ranked by win percentage, then wins, then point differential. Ties count as half a win.</p>'+standings()+section('Head-to-head rivalries',headToHead())+section('League records',records())+section('Career records',careerRecordPanel()):page==='Statistics'?statistics():page==='Games'?games():page==='Highlights'?highlights():page==='News'?newsPage():awards();if(!['Highlights','Awards','News'].includes(page))$('main').insertAdjacentHTML('afterbegin',versionControl());if(!LIVE)$('main').insertAdjacentHTML('afterbegin','<div class="notice" style="margin-top:0">Preview mode · Games, votes and clips are saved only in this browser. Switch players to test verification. No data is shared yet.</div>');refreshTableHints();checkTrophies()}
+function render(){if(!me)return;$('nav').innerHTML=navItems.map(([n,i])=>'<button class="'+(page===n?'active':'')+'" onclick="'+(n==='Players'?'selectedPlayer=\'\';':'')+'go(\''+n+'\')"><span>'+i+'</span>'+n+'</button>').join('');$('connection').textContent=LIVE?'Private shared league':'Local preview · not shared';$('account').textContent=LIVE?me+' · Account':'Preview as '+me;$('main').innerHTML=page==='Home'?home():page==='Players'?players():page==='Standings'?'<h1>Standings</h1><p class="muted">Ranked by win percentage, then wins, then point differential. Ties count as half a win.</p>'+standings()+section('Head-to-head rivalries',headToHead())+section('League records',records())+section('Career records',careerRecordPanel()):page==='Statistics'?statistics():page==='Games'?games():page==='Highlights'?highlights():page==='News'?newsPage():awards();if(!['Highlights','Awards','News'].includes(page))$('main').insertAdjacentHTML('afterbegin',versionControl());if(!LIVE)$('main').insertAdjacentHTML('afterbegin','<div class="notice" style="margin-top:0">Preview mode · Games, votes and clips are saved only in this browser. Switch players to test verification. No data is shared yet.</div>');refreshTableHints();checkTrophies();checkAwardReveals()}
 async function refresh(){const res=await Promise.all(['games','highlights','votes'].map(t=>sb.from(t).select('*')));let roster=await sb.from('members').select('name,gaming_username,platform,display_order').order('display_order',{ascending:true});if(roster.error)throw roster.error;if(roster.data.length!==3||roster.data.some(m=>!m.platform))throw new Error('League roster setup is incomplete.');PLAYERS=roster.data.map(m=>({name:m.name,username:m.gaming_username||'',platform:m.platform}));for(let i=0;i<res.length;i++){if(res[i].error)throw res[i].error;db[['games','highlights','votes'][i]]=res[i].data||[]}}
 
 // Append each future release with a higher integer version. The dismissal is private to the device/account.
@@ -484,7 +590,8 @@ const RELEASE_NOTES=[
  {version:6,date:'Dec 25, 2026',title:'Career records',body:'See the league’s best verified single-game performances in Standings and personal career records in each player profile. Both Madden versions count, including ties.'},
  {version:7,date:'Dec 25, 2026',title:'A cleaner Awards page',body:'Career records now appear in Awards. Choose a player from the achievements dropdown to view one collection at a time.'},
  {version:8,date:'Dec 25, 2026',title:'League News',body:'Verified games now create automatic headlines, record-breaking stories and standings updates. Read the latest news beside the homepage banner or open the full News tab.'},
- {version:9,date:'Dec 25, 2026',title:'Animated achievement unlocks',body:'Your earned achievements now appear as personal animated trophy notifications. Previously earned trophies are revealed on the first sign-in after this update, and new trophies appear as you unlock them.'}
+ {version:9,date:'Dec 25, 2026',title:'Animated achievement unlocks',body:'Your earned achievements now appear as personal animated trophy notifications. Previously earned trophies are revealed on the first sign-in after this update, and new trophies appear as you unlock them.'},
+ {version:10,date:'Dec 25, 2026',title:'Animated award ceremonies',body:'Monthly and annual awards now receive a gold trophy ceremony once the period ends and all three players have voted for a clear winner. Preview or replay the reveal in Awards.'}
 ];
 const latestRelease=Math.max(...RELEASE_NOTES.map(r=>r.version));
 let updateAccount=null,openUpdateAccount=null;
@@ -510,9 +617,10 @@ function dismissUpdates(){
  openUpdateAccount=null;
  if($('updatesDialog').open)$('updatesDialog').close();
 }
+$('awardRevealDialog').addEventListener('close',()=>{if(me&&updateAccount)checkAwardReveals()});
 $('updatesDialog').addEventListener('cancel',e=>{e.preventDefault();dismissUpdates()});
 
-function showLogin(msg=''){clearTrophyQueue();updateAccount=null;openUpdateAccount=null;if($('updatesDialog').open)$('updatesDialog').close();me=null;PLAYERS=[];db={games:[],highlights:[],votes:[]};$('main').innerHTML='';$('nav').innerHTML='';if(modal.open)modal.close();$('shell').classList.add('hide');$('auth').classList.remove('hide');$('account').classList.add('hide');$('add').classList.add('hide');$('loginMessage').textContent=msg;$('connection').textContent='Private league'}
+function showLogin(msg=''){clearAwardReveals();clearTrophyQueue();updateAccount=null;openUpdateAccount=null;if($('updatesDialog').open)$('updatesDialog').close();me=null;PLAYERS=[];db={games:[],highlights:[],votes:[]};$('main').innerHTML='';$('nav').innerHTML='';if(modal.open)modal.close();$('shell').classList.add('hide');$('auth').classList.remove('hide');$('account').classList.add('hide');$('add').classList.add('hide');$('loginMessage').textContent=msg;$('connection').textContent='Private league'}
 async function signedIn(session){if(!session){showLogin();return}let {data,error}=await sb.from('members').select('name').eq('user_id',session.user.id).maybeSingle();if(error||!data){await sb.auth.signOut();showLogin('This account is not on the league roster.');return}await refresh();me=data.name;updateAccount=session.user.id;page='Home';selectedPlayer='';awardAchievementPlayer=me;$('auth').classList.add('hide');$('shell').classList.remove('hide');$('account').classList.remove('hide');$('add').classList.remove('hide');render();showUpdates()}
 async function resetPreview(){if(LIVE||!(await askConfirm('Remove all local preview records? This cannot be undone.','Reset preview data','Reset preview data?')))return;let previous=db;try{db={games:[],highlights:[],votes:[]};persist()}catch(e){db=previous;toast('Could not clear preview records.');return}try{indexedDB.deleteDatabase('madden-central-clips')}catch(e){}modal.close();render();toast('Preview data reset.')}
 async function accountAction(){if(LIVE){show('Your account','<p class="muted">Signed in as '+esc(me)+'</p><div class="controls"><button onclick="showUpdates(true)">What&#39;s new</button><button onclick="openPasswordChange()">Change password</button><button onclick="signOutLeague()">Sign out</button></div>')}else show('Switch preview player','<p class="muted">Test the site as any of the three members. This is not a real login.</p><div class="controls">'+PLAYERS.map(p=>'<button onclick="me=\''+p.name+'\';modal.close();render()">'+p.name+'</button>').join('')+'</div><div class="divider"></div><button onclick="resetPreview()">Reset preview data</button>')}
@@ -556,7 +664,7 @@ async function init(){
   if(error)throw error;
   if(!$('signInBtn').disabled)await signedIn(data.session);
  }catch(e){if(!$('signInBtn').disabled)loginStatus(e.message,true)}
- setInterval(async()=>{if(sb&&me&&!modal.open&&!$('confirmDialog').open&&!$('updatesDialog').open){try{await refresh();render()}catch(e){toast('Could not refresh shared data.')}}},15000)
+ setInterval(async()=>{if(sb&&me&&!modal.open&&!$('confirmDialog').open&&!$('updatesDialog').open&&!$('awardRevealDialog').open){try{await refresh();render()}catch(e){toast('Could not refresh shared data.')}}},15000)
 }
 init();
 setInterval(updateSeasonCountdown,1000);
