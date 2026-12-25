@@ -214,6 +214,7 @@
 .game-notice-review{font-size:13px;margin-top:9px;padding:6px 12px}
 @media(max-width:700px){.head-actions{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr)}.head-actions:has(.notification-bell.hide){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.head-actions .notification-bell{padding:0;min-height:44px;font-size:22px}.game-notice-toast{top:auto;left:12px;right:12px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:auto;grid-template-columns:40px minmax(0,1fr) 44px;gap:9px;padding:12px 8px 12px 12px}.game-notice-icon{width:40px;height:40px}.game-notice-review{min-height:44px}.notification-item .primary{width:100%}}
 @media(prefers-reduced-motion:reduce){.game-notice-visible{animation:none}}
+.hero .daily-splash{color:#efc65a;overflow-wrap:anywhere}
 </style></head><body>
 <header><div class="brand"><div class="shield">MC</div><div> MADDEN CENTRAL<small>RIVALRY LEAGUE · SEASON ONE</small></div></div><div class="head-actions"><small id="connection">Private league</small><button type="button" id="notificationBell" class="notification-bell hide" aria-label="Notifications" onclick="openNotifications()"><span aria-hidden="true">🔔</span><span id="notificationCount" class="notification-badge" hidden></span></button><button class="hide" id="account" onclick="accountAction()">Account</button><button class="primary hide" id="add" onclick="openGame()">+ Submit game</button></div></header>
 <div class="shell hide" id="shell"><aside><nav id="nav"></nav><div class="sidebar-note"><small>SEASON START</small><p><strong>DEC 25, 2026</strong></p><small>Madden 27 / 28<br>Xbox + PlayStation</small></div></aside><main id="main"></main></div>
@@ -315,7 +316,38 @@ function updateSeasonCountdown(){
  if(c.ended){if(!el.querySelector('.countdown-complete'))el.innerHTML=countdownNumbers();return}
  for(const n of el.querySelectorAll('[data-countdown]')){const v=String(c[n.dataset.countdown]).padStart(2,'0');if(n.textContent!==v)n.textContent=v}
 }
-function home(){return '<div class="home-feature"><div class="hero"><div class="hero-copy"><span class="season">2026–27 RIVALRY · SEASON ONE</span><h1>The rivalry<br>starts here.</h1><div class="muted">'+PLAYERS.map(p=>esc(p.name)).join(' vs. ')+' · December 25, 2026 – December 31, 2027</div></div></div>'+homeNews()+'</div>'+countdownPanel()+section('Player cards','<div class="grid">'+PLAYERS.map(playerCard).join('')+'</div>')+section('League standings',standings(),'<button onclick="go(\'Standings\')">Full standings</button>')+'<div class="two section"><div><div class="section-title"><h2>Recent games</h2><button onclick="go(\'Games\')">All games</button></div>'+(scopedGames().length?scopedGames().slice().sort((a,b)=>b.date.localeCompare(a.date)||b.created_at.localeCompare(a.created_at)).slice(0,3).map(gameCard).join(''):'<div class="panel">'+empty('No games recorded','Submit the first box score of Season One.')+'</div>')+'</div><div><div class="section-title"><h2>League activity</h2></div><div class="panel"><div class="grid" style="grid-template-columns:repeat(2,1fr)"><div><div class="stat">'+confirmed().length+'</div><div class="statlabel">Final games</div></div><div><div class="stat">'+db.highlights.length+'</div><div class="statlabel">Highlights</div></div></div><div class="divider"></div><h3>'+monthLabel(seasonDate().slice(0,7))+' · Play of the Month</h3><p class="muted">Nominate highlights and vote for the best play.</p><button onclick="go(\'Awards\')">View awards</button></div></div></div>'}
+// The private list is fetched only after membership has been verified.
+let dailySplashTexts=[];
+async function loadDailySplashTexts(){
+ dailySplashTexts=[];
+ try{
+  const {data,error}=await sb.from('league_splash_texts').select('id,message').order('id',{ascending:true});
+  if(error)throw error;
+  dailySplashTexts=(data||[]).filter(r=>Number.isInteger(r.id)&&typeof r.message==='string'&&r.message.trim()).sort((a,b)=>a.id-b.id);
+ }catch(e){console.warn('Private splash texts unavailable; using default tagline.')}
+}
+function dailySplashHash(day){
+ // Stable integer mixing gives the same pseudorandom draw on every device.
+ let h=(day+0x9e3779b9)|0;
+ h=Math.imul(h^(h>>>16),0x21f0aaad);
+ h=Math.imul(h^(h>>>15),0x735a2d97);
+ return (h^(h>>>15))>>>0;
+}
+function dailySplash(now=new Date(),texts=dailySplashTexts){
+ if(!texts.length)return 'Every yard counts.';
+ if(texts.length===1)return texts[0].message;
+ const firstDay=Math.floor(Date.parse('2026-12-25T00:00:00Z')/86400000);
+ const currentDay=Math.floor(Date.parse(leagueDate(now)+'T00:00:00Z')/86400000);
+ // The first list entry is the requested launch-day message. Subsequent daily draws exclude yesterday.
+ let i=0;
+ for(let d=firstDay+1;d<=currentDay;d++){
+  const draw=dailySplashHash(d)%(texts.length-1);
+  i=draw>=i?draw+1:draw;
+ }
+ return texts[i].message;
+}
+
+function home(){return '<div class="home-feature"><div class="hero"><div class="hero-copy"><span class="season">2026–27 RIVALRY · SEASON ONE</span><h1>The rivalry<br>starts here.</h1><div class="muted daily-splash">'+esc(dailySplash())+'</div></div></div>'+homeNews()+'</div>'+countdownPanel()+section('Player cards','<div class="grid">'+PLAYERS.map(playerCard).join('')+'</div>')+section('League standings',standings(),'<button onclick="go(\'Standings\')">Full standings</button>')+'<div class="two section"><div><div class="section-title"><h2>Recent games</h2><button onclick="go(\'Games\')">All games</button></div>'+(scopedGames().length?scopedGames().slice().sort((a,b)=>b.date.localeCompare(a.date)||b.created_at.localeCompare(a.created_at)).slice(0,3).map(gameCard).join(''):'<div class="panel">'+empty('No games recorded','Submit the first box score of Season One.')+'</div>')+'</div><div><div class="section-title"><h2>League activity</h2></div><div class="panel"><div class="grid" style="grid-template-columns:repeat(2,1fr)"><div><div class="stat">'+confirmed().length+'</div><div class="statlabel">Final games</div></div><div><div class="stat">'+db.highlights.length+'</div><div class="statlabel">Highlights</div></div></div><div class="divider"></div><h3>'+monthLabel(seasonDate().slice(0,7))+' · Play of the Month</h3><p class="muted">Nominate highlights and vote for the best play.</p><button onclick="go(\'Awards\')">View awards</button></div></div></div>'}
 function profile(p){selectedPlayer=p;go('Players')}
 function players(){if(!selectedPlayer)return '<h1>Players</h1><p class="muted">Choose a player to view their season and achievements.</p><div class="grid">'+PLAYERS.map(playerCard).join('')+'</div>';let p=PLAYERS.find(x=>x.name===selectedPlayer),s=summary(p.name);return '<button onclick="selectedPlayer=\'\';render()">All players</button>'+section(p.name+' · '+p.platform,'<div class="grid">'+playerCard(p)+'<div class="panel"><small>Points per game</small><div class="stat">'+fmt(s.n?s.pf/s.n:null)+'</div><small>Points allowed per game</small><div class="stat">'+fmt(s.n?s.pa/s.n:null)+'</div></div><div class="panel"><small>Longest win streak</small><div class="stat">'+s.best+'</div><small>Point differential</small><div class="stat">'+diff(s.diff)+'</div></div></div>')+section('Passing overview',passingPanel(s))+section('Season stats',statTable(s))+section('Personal career records',careerRecordPanel(p.name))+section('All-season achievements',achievements(p.name))+section('Game history',scopedGames().filter(g=>side(g,p.name)).slice().reverse().map(gameCard).join('')||'<div class="panel">'+empty('No games yet','This player has not submitted any games.')+'</div>')}
 function passingPanel(s){let z=s.passing;return '<div class="grid passing-grid">'+[['Completions / attempts',z.paired?z.completions+'/'+z.attempts:'—'],['Completion percentage',percent(z.pct)],['Yards / attempt',z.ypa==null?'—':z.ypa.toFixed(1)],['Passing yards',fmt(s.totals.pass_yards)],['Passing TDs',fmt(s.totals.pass_td)],['Interceptions thrown',fmt(s.totals.int_thrown)]].map(([l,v])=>'<div class="panel"><div class="stat">'+v+'</div><small>'+l+'</small></div>').join('')+'</div><small class="muted">Completion rate uses '+z.paired+' paired box scores; yards per attempt uses '+z.yardGames+' paired box scores.</small>'}
@@ -695,7 +727,8 @@ const RELEASE_NOTES=[
  {version:8,date:'Dec 25, 2026',title:'League News',body:'Verified games now create automatic headlines, record-breaking stories and standings updates. Read the latest news beside the homepage banner or open the full News tab.'},
  {version:9,date:'Dec 25, 2026',title:'Animated achievement unlocks',body:'Your earned achievements now appear as personal animated trophy notifications. Previously earned trophies are revealed on the first sign-in after this update, and new trophies appear as you unlock them.'},
  {version:10,date:'Dec 25, 2026',title:'Animated award ceremonies',body:'Monthly and annual awards now receive a gold trophy ceremony once the period ends and all three players have voted for a clear winner. Preview or replay the reveal in Awards.'},
- {version:11,date:'Dec 25, 2026',title:'Game submission notifications',body:'The notification bell shows games awaiting your verification. New opponent submissions trigger a personal alert when you open the website or while it refreshes. Review the box score directly from your inbox.'}
+ {version:11,date:'Dec 25, 2026',title:'Game submission notifications',body:'The notification bell shows games awaiting your verification. New opponent submissions trigger a personal alert when you open the website or while it refreshes. Review the box score directly from your inbox.'},
+ {version:12,date:'Dec 25, 2026',title:'Daily rivalry splash text',body:'The home banner now shows a gold daily message selected from the private league list. Every player sees the same message, and it changes each day at midnight Eastern Time.'}
 ];
 const latestRelease=Math.max(...RELEASE_NOTES.map(r=>r.version));
 let updateAccount=null,openUpdateAccount=null;
@@ -724,8 +757,8 @@ function dismissUpdates(){
 $('awardRevealDialog').addEventListener('close',()=>{if(me&&updateAccount)checkAwardReveals()});
 $('updatesDialog').addEventListener('cancel',e=>{e.preventDefault();dismissUpdates()});
 
-function showLogin(msg=''){clearGameNotices();clearAwardReveals();clearTrophyQueue();updateAccount=null;openUpdateAccount=null;if($('updatesDialog').open)$('updatesDialog').close();me=null;PLAYERS=[];db={games:[],highlights:[],votes:[]};$('main').innerHTML='';$('nav').innerHTML='';if(modal.open)modal.close();$('shell').classList.add('hide');$('auth').classList.remove('hide');$('account').classList.add('hide');$('add').classList.add('hide');$('loginMessage').textContent=msg;$('connection').textContent='Private league'}
-async function signedIn(session){if(!session){showLogin();return}let {data,error}=await sb.from('members').select('name').eq('user_id',session.user.id).maybeSingle();if(error||!data){await sb.auth.signOut();showLogin('This account is not on the league roster.');return}await refresh();me=data.name;updateAccount=session.user.id;page='Home';selectedPlayer='';awardAchievementPlayer=me;$('auth').classList.add('hide');$('shell').classList.remove('hide');$('account').classList.remove('hide');$('add').classList.remove('hide');render();showUpdates()}
+function showLogin(msg=''){dailySplashTexts=[];clearGameNotices();clearAwardReveals();clearTrophyQueue();updateAccount=null;openUpdateAccount=null;if($('updatesDialog').open)$('updatesDialog').close();me=null;PLAYERS=[];db={games:[],highlights:[],votes:[]};$('main').innerHTML='';$('nav').innerHTML='';if(modal.open)modal.close();$('shell').classList.add('hide');$('auth').classList.remove('hide');$('account').classList.add('hide');$('add').classList.add('hide');$('loginMessage').textContent=msg;$('connection').textContent='Private league'}
+async function signedIn(session){if(!session){showLogin();return}let {data,error}=await sb.from('members').select('name').eq('user_id',session.user.id).maybeSingle();if(error||!data){await sb.auth.signOut();showLogin('This account is not on the league roster.');return}await refresh();await loadDailySplashTexts();me=data.name;updateAccount=session.user.id;page='Home';selectedPlayer='';awardAchievementPlayer=me;$('auth').classList.add('hide');$('shell').classList.remove('hide');$('account').classList.remove('hide');$('add').classList.remove('hide');render();showUpdates()}
 async function resetPreview(){if(LIVE||!(await askConfirm('Remove all local preview records? This cannot be undone.','Reset preview data','Reset preview data?')))return;let previous=db;try{db={games:[],highlights:[],votes:[]};persist()}catch(e){db=previous;toast('Could not clear preview records.');return}try{indexedDB.deleteDatabase('madden-central-clips')}catch(e){}modal.close();render();toast('Preview data reset.')}
 async function accountAction(){if(LIVE){show('Your account','<p class="muted">Signed in as '+esc(me)+'</p><div class="controls"><button onclick="showUpdates(true)">What&#39;s new</button><button onclick="openPasswordChange()">Change password</button><button onclick="signOutLeague()">Sign out</button></div>')}else show('Switch preview player','<p class="muted">Test the site as any of the three members. This is not a real login.</p><div class="controls">'+PLAYERS.map(p=>'<button onclick="me=\''+p.name+'\';modal.close();render()">'+p.name+'</button>').join('')+'</div><div class="divider"></div><button onclick="resetPreview()">Reset preview data</button>')}
 async function signOutLeague(){try{let {error}=await sb.auth.signOut();if(error)throw error;showLogin();}catch(e){toast(e.message)}}
