@@ -96,11 +96,23 @@
 
 .player-card .rank-num{display:inline-block;color:var(--pc);font-size:.72em;font-weight:900;vertical-align:baseline;margin-right:7px;font-variant-numeric:tabular-nums}
 .import-steps{padding-left:1.4rem;margin:10px 0 14px;color:var(--ink)}.import-steps li{margin:6px 0}.import-panel h3{margin-bottom:8px}
+/* Versioned release notes; no changes to shared league records. */
+#updatesDialog{max-width:500px;width:calc(100% - 24px);padding:24px;border-color:#83583f}
+.update-head{display:flex;align-items:center;gap:13px;min-width:0}
+.update-head img{width:56px;height:56px;border-radius:13px;flex-shrink:0}
+.update-head h2{margin:0;font-size:25px;line-height:1.15}
+.update-list{display:grid;gap:10px;margin:20px 0}
+.update-note{border:1px solid var(--line);border-radius:10px;padding:13px;background:#101a29}
+.update-note strong{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.update-note p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+#updatesDismiss{width:100%;min-height:44px}
+@media(max-width:520px){#updatesDialog{padding:16px}.update-head h2{font-size:23px}.update-note{padding:11px}}
 </style></head><body>
 <header><div class="brand"><div class="shield">MC</div><div> MADDEN CENTRAL<small>RIVALRY LEAGUE · SEASON ONE</small></div></div><div class="head-actions"><small id="connection">Private league</small><button class="hide" id="account" onclick="accountAction()">Account</button><button class="primary hide" id="add" onclick="openGame()">+ Submit game</button></div></header>
 <div class="shell hide" id="shell"><aside><nav id="nav"></nav><div class="sidebar-note"><small>SEASON START</small><p><strong>DEC 25, 2026</strong></p><small>Madden 27 / 28<br>Xbox + PlayStation</small></div></aside><main id="main"></main></div>
 <div class="auth panel" id="auth"><h1>League sign-in</h1><p class="muted">Private league access for invited members.</p><form id="login" method="post" onsubmit="return false;"><label class="field">Email<input id="loginEmail" type="email" required autocomplete="username"></label><label class="field">Password<input id="loginPassword" type="password" required autocomplete="current-password"></label><button class="primary" type="button" id="signInBtn" onclick="loginLeague()">Sign in</button><p id="loginMessage" class="muted" role="status" aria-live="polite">Connecting to the private league…</p><noscript>This website requires JavaScript. Open the downloaded file in Chrome or Safari.</noscript></form></div>
 <dialog id="modal"><div class="dialoghead"><h2 id="modalTitle"></h2><button aria-label="Close" onclick="modal.close()">×</button></div><div id="modalBody"></div></dialog>
+<dialog id="updatesDialog" aria-labelledby="updatesTitle"><div class="update-head"><img src="./apple-touch-icon.png?v=1" alt=""><div><small style="color:var(--accent);font-weight:800">MADDEN CENTRAL</small><h2 id="updatesTitle">What's new</h2></div></div><div id="updateNotes" class="update-list"></div><button id="updatesDismiss" class="primary" type="button" onclick="dismissUpdates()">Got it</button></dialog>
 <dialog id="confirmDialog" aria-labelledby="confirmTitle" style="max-width:470px"><h2 id="confirmTitle">Confirm action</h2><p id="confirmMessage"></p><div class="controls"><button id="confirmCancel" type="button" autofocus>Cancel</button><button id="confirmAccept" type="button" class="primary">Confirm</button></div></dialog>
 <div id="toast" class="toast hide" role="status"></div>
 <script>
@@ -220,10 +232,44 @@ function records(){let g=confirmed(),big=g.slice().sort((a,b)=>Math.abs(b.score_
 function go(p){page=p;render();window.scrollTo(0,0)}
 function render(){if(!me)return;$('nav').innerHTML=navItems.map(([n,i])=>'<button class="'+(page===n?'active':'')+'" onclick="'+(n==='Players'?'selectedPlayer=\'\';':'')+'go(\''+n+'\')"><span>'+i+'</span>'+n+'</button>').join('');$('connection').textContent=LIVE?'Private shared league':'Local preview · not shared';$('account').textContent=LIVE?me+' · Account':'Preview as '+me;$('main').innerHTML=page==='Home'?home():page==='Players'?players():page==='Standings'?'<h1>Standings</h1><p class="muted">Ranked by win percentage, then wins, then point differential. Ties count as half a win.</p>'+standings()+section('Head-to-head rivalries',headToHead())+section('League records',records()):page==='Statistics'?statistics():page==='Games'?games():page==='Highlights'?highlights():awards();if(!['Highlights','Awards'].includes(page))$('main').insertAdjacentHTML('afterbegin',versionControl());if(!LIVE)$('main').insertAdjacentHTML('afterbegin','<div class="notice" style="margin-top:0">Preview mode · Games, votes and clips are saved only in this browser. Switch players to test verification. No data is shared yet.</div>');refreshTableHints()}
 async function refresh(){const res=await Promise.all(['games','highlights','votes'].map(t=>sb.from(t).select('*')));let roster=await sb.from('members').select('name,gaming_username,platform,display_order').order('display_order',{ascending:true});if(roster.error)throw roster.error;if(roster.data.length!==3||roster.data.some(m=>!m.platform))throw new Error('League roster setup is incomplete.');PLAYERS=roster.data.map(m=>({name:m.name,username:m.gaming_username||'',platform:m.platform}));for(let i=0;i<res.length;i++){if(res[i].error)throw res[i].error;db[['games','highlights','votes'][i]]=res[i].data||[]}}
-function showLogin(msg=''){me=null;PLAYERS=[];db={games:[],highlights:[],votes:[]};$('main').innerHTML='';$('nav').innerHTML='';if(modal.open)modal.close();$('shell').classList.add('hide');$('auth').classList.remove('hide');$('account').classList.add('hide');$('add').classList.add('hide');$('loginMessage').textContent=msg;$('connection').textContent='Private league'}
-async function signedIn(session){if(!session){showLogin();return}let {data,error}=await sb.from('members').select('name').eq('user_id',session.user.id).maybeSingle();if(error||!data){await sb.auth.signOut();showLogin('This account is not on the league roster.');return}await refresh();me=data.name;page='Home';selectedPlayer='';$('auth').classList.add('hide');$('shell').classList.remove('hide');$('account').classList.remove('hide');$('add').classList.remove('hide');render()}
+
+// Append each future release with a higher integer version. The dismissal is private to the device/account.
+const RELEASE_NOTES=[
+ {version:1,date:'Dec 24, 2026',title:'Custom app icon',body:'The navy-and-orange MC shield is now the Madden Central Home Screen icon.'},
+ {version:2,date:'Dec 25, 2026',title:'Simpler game submissions',body:'ChatGPT screenshot reports replace the built-in screenshot reader. Manual entry and opponent verification are still available.'},
+ {version:3,date:'Dec 25, 2026',title:'Season One starts now',body:'Games and highlights from December 25, 2026 through December 31, 2027 count toward the same season, including December awards.'},
+ {version:4,date:'Dec 25, 2026',title:'New update announcements',body:'See what has changed when you open Madden Central after an update. Review announcements anytime from your account.'}
+];
+const latestRelease=Math.max(...RELEASE_NOTES.map(r=>r.version));
+let updateAccount=null,openUpdateAccount=null;
+const seenThisSession=new Map();
+const updateKey=account=>'madden-central-whats-new:'+account;
+function seenRelease(account){
+ let stored=0;try{stored=Number(localStorage.getItem(updateKey(account)))||0}catch{}
+ return Math.max(stored,seenThisSession.get(account)||0);
+}
+function showUpdates(all=false){
+ if(!updateAccount||!me)return;
+ const items=RELEASE_NOTES.filter(r=>all||r.version>seenRelease(updateAccount)).slice().reverse();
+ if(!items.length)return;
+ if(modal.open)modal.close();
+ const d=$('updatesDialog');
+ $('updateNotes').innerHTML=items.map(r=>'<article class="update-note"><small>'+esc(r.date)+'</small><strong>'+esc(r.title)+'</strong><p>'+esc(r.body)+'</p></article>').join('');
+ openUpdateAccount=updateAccount;
+ if(!d.open)d.showModal();
+}
+function dismissUpdates(){
+ const account=openUpdateAccount;
+ if(account){seenThisSession.set(account,latestRelease);try{localStorage.setItem(updateKey(account),String(latestRelease))}catch{}}
+ openUpdateAccount=null;
+ if($('updatesDialog').open)$('updatesDialog').close();
+}
+$('updatesDialog').addEventListener('cancel',e=>{e.preventDefault();dismissUpdates()});
+
+function showLogin(msg=''){updateAccount=null;openUpdateAccount=null;if($('updatesDialog').open)$('updatesDialog').close();me=null;PLAYERS=[];db={games:[],highlights:[],votes:[]};$('main').innerHTML='';$('nav').innerHTML='';if(modal.open)modal.close();$('shell').classList.add('hide');$('auth').classList.remove('hide');$('account').classList.add('hide');$('add').classList.add('hide');$('loginMessage').textContent=msg;$('connection').textContent='Private league'}
+async function signedIn(session){if(!session){showLogin();return}let {data,error}=await sb.from('members').select('name').eq('user_id',session.user.id).maybeSingle();if(error||!data){await sb.auth.signOut();showLogin('This account is not on the league roster.');return}await refresh();me=data.name;updateAccount=session.user.id;page='Home';selectedPlayer='';$('auth').classList.add('hide');$('shell').classList.remove('hide');$('account').classList.remove('hide');$('add').classList.remove('hide');render();showUpdates()}
 async function resetPreview(){if(LIVE||!(await askConfirm('Remove all local preview records? This cannot be undone.','Reset preview data','Reset preview data?')))return;let previous=db;try{db={games:[],highlights:[],votes:[]};persist()}catch(e){db=previous;toast('Could not clear preview records.');return}try{indexedDB.deleteDatabase('madden-central-clips')}catch(e){}modal.close();render();toast('Preview data reset.')}
-async function accountAction(){if(LIVE){show('Your account','<p class="muted">Signed in as '+esc(me)+'</p><div class="controls"><button onclick="openPasswordChange()">Change password</button><button onclick="signOutLeague()">Sign out</button></div>')}else show('Switch preview player','<p class="muted">Test the site as any of the three members. This is not a real login.</p><div class="controls">'+PLAYERS.map(p=>'<button onclick="me=\''+p.name+'\';modal.close();render()">'+p.name+'</button>').join('')+'</div><div class="divider"></div><button onclick="resetPreview()">Reset preview data</button>')}
+async function accountAction(){if(LIVE){show('Your account','<p class="muted">Signed in as '+esc(me)+'</p><div class="controls"><button onclick="showUpdates(true)">What&#39;s new</button><button onclick="openPasswordChange()">Change password</button><button onclick="signOutLeague()">Sign out</button></div>')}else show('Switch preview player','<p class="muted">Test the site as any of the three members. This is not a real login.</p><div class="controls">'+PLAYERS.map(p=>'<button onclick="me=\''+p.name+'\';modal.close();render()">'+p.name+'</button>').join('')+'</div><div class="divider"></div><button onclick="resetPreview()">Reset preview data</button>')}
 async function signOutLeague(){try{let {error}=await sb.auth.signOut();if(error)throw error;showLogin();}catch(e){toast(e.message)}}
 function openPasswordChange(){show('Change password','<form id="passwordForm"><label class="field">New password<input type="password" name="newPassword" required minlength="12" autocomplete="new-password"></label><label class="field">Confirm new password<input type="password" name="confirmPassword" required minlength="12" autocomplete="new-password"></label><p class="muted">Use a unique password with at least 12 characters.</p><button id="passwordSubmit" class="primary">Update password</button><p class="error" id="passwordMessage" role="status"></p></form>');$('passwordForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),p=f.get('newPassword');if(p!==f.get('confirmPassword')){$('passwordMessage').textContent='The passwords do not match.';return}const b=$('passwordSubmit');b.disabled=true;try{const {error}=await sb.auth.updateUser({password:p});if(error)throw error;e.target.reset();modal.close();toast('Password updated. Keep it private.')}catch(err){$('passwordMessage').textContent=err.message}finally{b.disabled=false}}}
 let authReady=null;
@@ -264,7 +310,7 @@ async function init(){
   if(error)throw error;
   if(!$('signInBtn').disabled)await signedIn(data.session);
  }catch(e){if(!$('signInBtn').disabled)loginStatus(e.message,true)}
- setInterval(async()=>{if(sb&&me&&!modal.open&&!$('confirmDialog').open){try{await refresh();render()}catch(e){toast('Could not refresh shared data.')}}},15000)
+ setInterval(async()=>{if(sb&&me&&!modal.open&&!$('confirmDialog').open&&!$('updatesDialog').open){try{await refresh();render()}catch(e){toast('Could not refresh shared data.')}}},15000)
 }
 init();
 </script></body></html>
