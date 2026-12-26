@@ -216,6 +216,32 @@
 @media(prefers-reduced-motion:reduce){.game-notice-visible{animation:none}}
 .hero .daily-splash{color:#efc65a;overflow-wrap:anywhere}
 @media(max-width:700px){.versiontabs{flex-wrap:wrap}.versiontabs button{flex:1 0 28%;min-height:40px}}
+
+/* New Year: one event window, homepage only, no changes to league content. */
+.ny-decoration{display:none}
+.new-year-home .shield{background:linear-gradient(135deg,#fff0b1,#d9a951 48%,#b08137 72%,#ffe7a0);color:#101827}
+.new-year-home nav button.active{color:#f4d188;border-color:#8b713f;background:#302c2a}
+.new-year-home .home-feature .hero{min-height:365px;align-items:flex-end;border-color:#b29150;background:radial-gradient(ellipse at 70% 20%,#283953,#111c30 50%,#080e1b 100%);padding:32px}
+.new-year-home .home-feature .hero:after{display:none}
+.new-year-home .home-feature .hero-copy{max-width:100%;padding-top:150px;z-index:2}
+.new-year-home .hero .season{color:#efd08e}
+.new-year-home .home-news{border-color:#75613d}
+.new-year-home .ny-decoration{display:block;position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 12% 8%,#b1945330,transparent 35%),radial-gradient(ellipse at 92% 14%,#a8bad829,transparent 35%)}
+.ny-year{position:absolute;right:22px;top:14px;font-weight:1000;font-style:italic;font-size:clamp(76px,9.5vw,138px);line-height:1;letter-spacing:-.075em;color:#edd18a;background:linear-gradient(170deg,#fff5ce 14%,#e4c579 33%,#9a7334 50%,#ffe6a1 67%,#b28a46 90%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 18px #d3a84c43)}
+.ny-greeting{position:absolute;right:24px;top:clamp(89px,10vw,150px);color:#edcd83;letter-spacing:2.3px;font-size:11px;font-weight:850;text-shadow:0 1px 4px #000}
+.ny-burst{position:absolute;width:var(--size);aspect-ratio:1;color:var(--spark);opacity:.68;filter:drop-shadow(0 0 5px var(--spark))}
+.ny-burst i{position:absolute;left:50%;bottom:50%;height:var(--length);width:2px;border-radius:3px;transform-origin:bottom center;transform:rotate(var(--angle));background:linear-gradient(to top,transparent 14%,currentColor 24%,transparent 56%,currentColor 79%,transparent 100%)}
+.ny-burst i:after{content:"";position:absolute;width:3px;height:3px;border-radius:50%;top:1px;left:-.5px;background:currentColor}
+.ny-burst-one{--size:172px;--spark:#efca73;left:-20px;top:-24px}
+.ny-burst-two{--size:195px;--spark:#bdcde0;right:-32px;top:35px;opacity:.43}
+.ny-burst-three{--size:100px;--spark:#d4af64;left:37%;top:55px;opacity:.46}
+#newYearConfetti[hidden]{display:none!important}
+#newYearConfetti{position:fixed;inset:0;z-index:75;overflow:hidden;pointer-events:none}
+#newYearConfetti i{position:absolute;top:-16px;left:var(--x);width:7px;height:13px;border-radius:1px;background:var(--piece);opacity:0;animation:ny-fall var(--duration) var(--delay) ease-in both}
+@keyframes ny-fall{0%{opacity:0;transform:translate(0,-10px) rotate(0)}12%{opacity:.85}86%{opacity:.65}100%{opacity:0;transform:translate(var(--drift),105vh) rotate(var(--spin))}}
+@media(max-width:1000px){.new-year-home .home-feature .hero{min-height:325px;padding:24px}.new-year-home .home-feature .hero-copy{padding-top:120px}}
+@media(max-width:700px){.new-year-home .home-feature .hero{display:block;min-height:0;padding:18px}.new-year-home .home-feature .hero-copy{padding-top:130px}.ny-year{top:15px;right:0;left:0;text-align:center;font-size:clamp(76px,19vw,115px)}.ny-greeting{top:clamp(97px,22vw,126px);right:0;left:0;text-align:center}.ny-burst-one{--size:125px;left:-24px;top:3px}.ny-burst-two{--size:140px;right:-25px;top:5px}.ny-burst-three{display:none}}
+@media(prefers-reduced-motion:reduce){#newYearConfetti{display:none!important}}
 </style></head><body>
 <header><div class="brand"><div class="shield">MC</div><div> MADDEN CENTRAL<small>RIVALRY LEAGUE · SEASON ONE</small></div></div><div class="head-actions"><small id="connection">Private league</small><button type="button" id="notificationBell" class="notification-bell hide" aria-label="Notifications" onclick="openNotifications()"><span aria-hidden="true">🔔</span><span id="notificationCount" class="notification-badge" hidden></span></button><button class="hide" id="account" onclick="accountAction()">Account</button><button class="primary hide" id="add" onclick="openGame()">+ Submit game</button></div></header>
 <div class="shell hide" id="shell"><aside><nav id="nav"></nav><div class="sidebar-note"><small>SEASON START</small><p><strong>DEC 25, 2026</strong></p><small>Madden &amp; CFB 27 / 28<br>Xbox + PlayStation</small></div></aside><main id="main"></main></div>
@@ -224,6 +250,7 @@
 <dialog id="updatesDialog" aria-labelledby="updatesTitle"><div class="update-head"><img src="./apple-touch-icon.png?v=1" alt=""><div><small style="color:var(--accent);font-weight:800">MADDEN CENTRAL</small><h2 id="updatesTitle">What's new</h2></div></div><div id="updateNotes" class="update-list"></div><button id="updatesDismiss" class="primary" type="button" onclick="dismissUpdates()">Got it</button></dialog>
 <dialog id="awardRevealDialog" aria-labelledby="awardRevealCategory"><div class="award-reveal-inner"><div class="award-confetti" id="awardRevealConfetti" aria-hidden="true"></div><div id="awardRevealMode" class="award-reveal-mode"></div><div id="awardRevealPeriod" class="award-reveal-period"></div><h2 class="award-reveal-category" id="awardRevealCategory"></h2><div class="award-reveal-icon" aria-hidden="true">🏆</div><div id="awardRevealWinner" class="award-reveal-winner"></div><p id="awardRevealDetail" class="award-reveal-detail"></p><button class="award-reveal-close" type="button" onclick="$('awardRevealDialog').close()">Continue</button></div></dialog>
 <dialog id="confirmDialog" aria-labelledby="confirmTitle" style="max-width:470px"><h2 id="confirmTitle">Confirm action</h2><p id="confirmMessage"></p><div class="controls"><button id="confirmCancel" type="button" autofocus>Cancel</button><button id="confirmAccept" type="button" class="primary">Confirm</button></div></dialog>
+<div id="newYearConfetti" aria-hidden="true" hidden></div>
 <div id="toast" class="toast hide" role="status"></div>
 
 <div id="gameNoticeToast" class="game-notice-toast" hidden><div class="game-notice-icon" aria-hidden="true">🔔</div><div><div class="game-notice-kicker">Verification needed</div><strong id="gameNoticeTitle"></strong><div class="game-notice-score" id="gameNoticeScore"></div><button class="primary game-notice-review" type="button" onclick="reviewNoticeGame()">Review box score</button></div><button class="trophy-close" type="button" aria-label="Dismiss game notification" onclick="dismissGameNotice()">×</button></div><div class="trophy-sr-only" id="gameNoticeAnnouncement" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -354,7 +381,40 @@ function dailySplash(now=new Date(),texts=dailySplashTexts){
  return texts[i].message;
 }
 
-function home(){return '<div class="home-feature"><div class="hero"><div class="hero-copy"><span class="season">2026–27 RIVALRY · SEASON ONE</span><h1>The rivalry<br>starts here.</h1><div class="muted daily-splash">'+esc(dailySplash())+'</div></div></div>'+homeNews()+'</div>'+countdownPanel()+section('Player cards','<div class="grid">'+PLAYERS.map(playerCard).join('')+'</div>')+section('League standings',standings(),'<button onclick="go(\'Standings\')">Full standings</button>')+'<div class="two section"><div><div class="section-title"><h2>Recent games</h2><button onclick="go(\'Games\')">All games</button></div>'+(scopedGames().length?scopedGames().slice().sort((a,b)=>b.date.localeCompare(a.date)||b.created_at.localeCompare(a.created_at)).slice(0,3).map(gameCard).join(''):'<div class="panel">'+empty('No games recorded','Submit the first box score of Season One.')+'</div>')+'</div><div><div class="section-title"><h2>League activity</h2></div><div class="panel"><div class="grid" style="grid-template-columns:repeat(2,1fr)"><div><div class="stat">'+confirmed().length+'</div><div class="statlabel">Final games</div></div><div><div class="stat">'+db.highlights.length+'</div><div class="statlabel">Highlights</div></div></div><div class="divider"></div><h3>'+monthLabel(seasonDate().slice(0,7))+' · Play of the Month</h3><p class="muted">Nominate highlights and vote for the best play.</p><button onclick="go(\'Awards\')">View awards</button></div></div></div>'}
+// Limited-time, decorative-only New Year's theme. Eastern midnight is 05:00 UTC in winter.
+const NEW_YEAR_START=Date.parse('2026-12-31T05:00:00Z');
+const NEW_YEAR_END=Date.parse('2027-01-05T05:00:00Z');
+function newYearThemeActive(now=Date.now(),preview=false){
+ const t=Number(now);
+ return t<NEW_YEAR_END&&(t>=NEW_YEAR_START||(preview&&t<NEW_YEAR_START));
+}
+function newYearPreviewRequested(){return new URLSearchParams(window.location.search).get('newyear-preview')==='1'}
+function newYearDecorations(){
+ const burst=(n,cls)=>'<div class="ny-burst '+cls+'">'+Array.from({length:n},(_,i)=>'<i style="--angle:'+(i*360/n)+'deg;--length:'+(i%3===0?'34%':i%3===1?'41%':'46%')+'"></i>').join('')+'</div>';
+ return '<div class="ny-decoration" aria-hidden="true">'+burst(18,'ny-burst-one')+burst(15,'ny-burst-two')+burst(12,'ny-burst-three')+'<div class="ny-year">2027</div><div class="ny-greeting">HAPPY NEW YEAR</div></div>';
+}
+let newYearCelebrated=false,newYearConfettiTimer=null;
+function stopNewYearConfetti(){
+ clearTimeout(newYearConfettiTimer);newYearConfettiTimer=null;
+ const el=$('newYearConfetti');el.hidden=true;el.innerHTML='';
+}
+function applyNewYearTheme(now=Date.now()){
+ const active=Boolean(me&&page==='Home'&&newYearThemeActive(now,newYearPreviewRequested()));
+ document.body.classList.toggle('new-year-home',active);
+ if(!active&&newYearConfettiTimer)stopNewYearConfetti();
+ return active;
+}
+function tickNewYearTheme(now=Date.now()){
+ if(!applyNewYearTheme(now)||newYearCelebrated||document.hidden||modal.open||$('confirmDialog').open||$('updatesDialog').open||$('awardRevealDialog').open)return;
+ newYearCelebrated=true;
+ if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+ const colors=['#f2cc76','#fff0b8','#c4ccd9','#b08a46','#778fb1'];
+ const el=$('newYearConfetti');
+ el.innerHTML=Array.from({length:32},(_,i)=>'<i style="--x:'+((i*31+7)%100)+'%;--delay:'+(i%8)*.07+'s;--duration:'+(1.6+(i%5)*.13)+'s;--piece:'+colors[i%colors.length]+';--drift:'+((i%2?1:-1)*(25+i%7*11))+'px;--spin:'+((i%2?1:-1)*(140+i*21))+'deg"></i>').join('');
+ el.hidden=false;newYearConfettiTimer=setTimeout(stopNewYearConfetti,2800);
+}
+
+function home(){return '<div class="home-feature"><div class="hero">'+newYearDecorations()+'<div class="hero-copy"><span class="season">2026–27 RIVALRY · SEASON ONE</span><h1>The rivalry<br>starts here.</h1><div class="muted daily-splash">'+esc(dailySplash())+'</div></div></div>'+homeNews()+'</div>'+countdownPanel()+section('Player cards','<div class="grid">'+PLAYERS.map(playerCard).join('')+'</div>')+section('League standings',standings(),'<button onclick="go(\'Standings\')">Full standings</button>')+'<div class="two section"><div><div class="section-title"><h2>Recent games</h2><button onclick="go(\'Games\')">All games</button></div>'+(scopedGames().length?scopedGames().slice().sort((a,b)=>b.date.localeCompare(a.date)||b.created_at.localeCompare(a.created_at)).slice(0,3).map(gameCard).join(''):'<div class="panel">'+empty('No games recorded','Submit the first box score of Season One.')+'</div>')+'</div><div><div class="section-title"><h2>League activity</h2></div><div class="panel"><div class="grid" style="grid-template-columns:repeat(2,1fr)"><div><div class="stat">'+confirmed().length+'</div><div class="statlabel">Final games</div></div><div><div class="stat">'+db.highlights.length+'</div><div class="statlabel">Highlights</div></div></div><div class="divider"></div><h3>'+monthLabel(seasonDate().slice(0,7))+' · Play of the Month</h3><p class="muted">Nominate highlights and vote for the best play.</p><button onclick="go(\'Awards\')">View awards</button></div></div></div>'}
 function profile(p){selectedPlayer=p;go('Players')}
 function players(){if(!selectedPlayer)return '<h1>Players</h1><p class="muted">Choose a player to view their season and achievements.</p><div class="grid">'+PLAYERS.map(playerCard).join('')+'</div>';let p=PLAYERS.find(x=>x.name===selectedPlayer),s=summary(p.name);return '<button onclick="selectedPlayer=\'\';render()">All players</button>'+section(p.name+' · '+p.platform,'<div class="grid">'+playerCard(p)+'<div class="panel"><small>Points per game</small><div class="stat">'+fmt(s.n?s.pf/s.n:null)+'</div><small>Points allowed per game</small><div class="stat">'+fmt(s.n?s.pa/s.n:null)+'</div></div><div class="panel"><small>Longest win streak</small><div class="stat">'+s.best+'</div><small>Point differential</small><div class="stat">'+diff(s.diff)+'</div></div></div>')+section('Passing overview',passingPanel(s))+section('Season stats',statTable(s))+section('Personal career records',careerRecordPanel(p.name))+section('All-season achievements',achievements(p.name))+section('Game history',scopedGames().filter(g=>side(g,p.name)).slice().reverse().map(gameCard).join('')||'<div class="panel">'+empty('No games yet','This player has not submitted any games.')+'</div>')}
 function passingPanel(s){let z=s.passing;return '<div class="grid passing-grid">'+[['Completions / attempts',z.paired?z.completions+'/'+z.attempts:'—'],['Completion percentage',percent(z.pct)],['Yards / attempt',z.ypa==null?'—':z.ypa.toFixed(1)],['Passing yards',fmt(s.totals.pass_yards)],['Passing TDs',fmt(s.totals.pass_td)],['Interceptions thrown',fmt(s.totals.int_thrown)]].map(([l,v])=>'<div class="panel"><div class="stat">'+v+'</div><small>'+l+'</small></div>').join('')+'</div><small class="muted">Completion rate uses '+z.paired+' paired box scores; yards per attempt uses '+z.yardGames+' paired box scores.</small>'}
@@ -738,7 +798,7 @@ function boxScoreVerification(g){
  return '<div class="section controls"><button class="primary" onclick="reviewGame(\''+esc(g.id)+'\',true)">Confirm result</button><button onclick="reviewGame(\''+esc(g.id)+'\',false)">Dispute</button></div>';
 }
 
-function render(){if(!me)return;$('nav').innerHTML=navItems.map(([n,i])=>'<button class="'+(page===n?'active':'')+'" onclick="'+(n==='Players'?'selectedPlayer=\'\';':'')+'go(\''+n+'\')"><span>'+i+'</span>'+n+'</button>').join('');$('connection').textContent=LIVE?'Private shared league':'Local preview · not shared';$('account').textContent=LIVE?me+' · Account':'Preview as '+me;$('main').innerHTML=page==='Home'?home():page==='Players'?players():page==='Standings'?'<h1>Standings</h1><p class="muted">Ranked by win percentage, then wins, then point differential. Ties count as half a win.</p>'+standings()+section('Head-to-head rivalries',headToHead())+section('League records',records())+section('Career records',careerRecordPanel()):page==='Statistics'?statistics():page==='Games'?games():page==='Highlights'?highlights():page==='News'?newsPage():awards();if(!['Highlights','Awards','News'].includes(page))$('main').insertAdjacentHTML('afterbegin',versionControl());if(!LIVE)$('main').insertAdjacentHTML('afterbegin','<div class="notice" style="margin-top:0">Preview mode · Games, votes and clips are saved only in this browser. Switch players to test verification. No data is shared yet.</div>');refreshTableHints();checkTrophies();checkAwardReveals();checkGameNotices()}
+function render(){if(!me)return;$('nav').innerHTML=navItems.map(([n,i])=>'<button class="'+(page===n?'active':'')+'" onclick="'+(n==='Players'?'selectedPlayer=\'\';':'')+'go(\''+n+'\')"><span>'+i+'</span>'+n+'</button>').join('');$('connection').textContent=LIVE?'Private shared league':'Local preview · not shared';$('account').textContent=LIVE?me+' · Account':'Preview as '+me;$('main').innerHTML=page==='Home'?home():page==='Players'?players():page==='Standings'?'<h1>Standings</h1><p class="muted">Ranked by win percentage, then wins, then point differential. Ties count as half a win.</p>'+standings()+section('Head-to-head rivalries',headToHead())+section('League records',records())+section('Career records',careerRecordPanel()):page==='Statistics'?statistics():page==='Games'?games():page==='Highlights'?highlights():page==='News'?newsPage():awards();if(!['Highlights','Awards','News'].includes(page))$('main').insertAdjacentHTML('afterbegin',versionControl());if(!LIVE)$('main').insertAdjacentHTML('afterbegin','<div class="notice" style="margin-top:0">Preview mode · Games, votes and clips are saved only in this browser. Switch players to test verification. No data is shared yet.</div>');applyNewYearTheme();refreshTableHints();checkTrophies();checkAwardReveals();checkGameNotices()}
 async function refresh(){const res=await Promise.all(['games','highlights','votes'].map(t=>sb.from(t).select('*')));let roster=await sb.from('members').select('name,gaming_username,platform,display_order').order('display_order',{ascending:true});if(roster.error)throw roster.error;if(roster.data.length!==3||roster.data.some(m=>!m.platform))throw new Error('League roster setup is incomplete.');PLAYERS=roster.data.map(m=>({name:m.name,username:m.gaming_username||'',platform:m.platform}));for(let i=0;i<res.length;i++){if(res[i].error)throw res[i].error;db[['games','highlights','votes'][i]]=res[i].data||[]}}
 
 // Append each future release with a higher integer version. The dismissal is private to the device/account.
@@ -755,7 +815,8 @@ const RELEASE_NOTES=[
  {version:10,date:'Dec 25, 2026',title:'Animated award ceremonies',body:'Monthly and annual awards now receive a gold trophy ceremony once the period ends and all three players have voted for a clear winner. Preview or replay the reveal in Awards.'},
  {version:11,date:'Dec 25, 2026',title:'Game submission notifications',body:'The notification bell shows games awaiting your verification. New opponent submissions trigger a personal alert when you open the website or while it refreshes. Review the box score directly from your inbox.'},
  {version:12,date:'Dec 25, 2026',title:'Daily rivalry splash text',body:'The home banner now shows a gold daily message selected from the private league list. Every player sees the same message, and it changes each day at midnight Eastern Time.'},
- {version:13,date:'Dec 25, 2026',title:'College Football joins the rivalry',body:'Choose Madden 27, Madden 28, CFB 27 or CFB 28 when submitting a game. The team lists adapt automatically; all verified results count toward the same season.'}
+ {version:13,date:'Dec 25, 2026',title:'College Football joins the rivalry',body:'Choose Madden 27, Madden 28, CFB 27 or CFB 28 when submitting a game. The team lists adapt automatically; all verified results count toward the same season.'},
+ {version:14,date:'Dec 25, 2026',title:'Happy New Year 2027',body:'A special gold New Year homepage theme appears December 31 through January 4, then disappears automatically at midnight Eastern Time on January 5. The regular season countdown and daily splash messages stay unchanged.'}
 ];
 const latestRelease=Math.max(...RELEASE_NOTES.map(r=>r.version));
 let updateAccount=null,openUpdateAccount=null;
@@ -784,7 +845,7 @@ function dismissUpdates(){
 $('awardRevealDialog').addEventListener('close',()=>{if(me&&updateAccount)checkAwardReveals()});
 $('updatesDialog').addEventListener('cancel',e=>{e.preventDefault();dismissUpdates()});
 
-function showLogin(msg=''){dailySplashTexts=[];clearGameNotices();clearAwardReveals();clearTrophyQueue();updateAccount=null;openUpdateAccount=null;if($('updatesDialog').open)$('updatesDialog').close();me=null;PLAYERS=[];db={games:[],highlights:[],votes:[]};$('main').innerHTML='';$('nav').innerHTML='';if(modal.open)modal.close();$('shell').classList.add('hide');$('auth').classList.remove('hide');$('account').classList.add('hide');$('add').classList.add('hide');$('loginMessage').textContent=msg;$('connection').textContent='Private league'}
+function showLogin(msg=''){document.body.classList.remove('new-year-home');stopNewYearConfetti();newYearCelebrated=false;dailySplashTexts=[];clearGameNotices();clearAwardReveals();clearTrophyQueue();updateAccount=null;openUpdateAccount=null;if($('updatesDialog').open)$('updatesDialog').close();me=null;PLAYERS=[];db={games:[],highlights:[],votes:[]};$('main').innerHTML='';$('nav').innerHTML='';if(modal.open)modal.close();$('shell').classList.add('hide');$('auth').classList.remove('hide');$('account').classList.add('hide');$('add').classList.add('hide');$('loginMessage').textContent=msg;$('connection').textContent='Private league'}
 async function signedIn(session){if(!session){showLogin();return}let {data,error}=await sb.from('members').select('name').eq('user_id',session.user.id).maybeSingle();if(error||!data){await sb.auth.signOut();showLogin('This account is not on the league roster.');return}await refresh();await loadDailySplashTexts();me=data.name;updateAccount=session.user.id;page='Home';selectedPlayer='';awardAchievementPlayer=me;$('auth').classList.add('hide');$('shell').classList.remove('hide');$('account').classList.remove('hide');$('add').classList.remove('hide');render();showUpdates()}
 async function resetPreview(){if(LIVE||!(await askConfirm('Remove all local preview records? This cannot be undone.','Reset preview data','Reset preview data?')))return;let previous=db;try{db={games:[],highlights:[],votes:[]};persist()}catch(e){db=previous;toast('Could not clear preview records.');return}try{indexedDB.deleteDatabase('madden-central-clips')}catch(e){}modal.close();render();toast('Preview data reset.')}
 async function accountAction(){if(LIVE){show('Your account','<p class="muted">Signed in as '+esc(me)+'</p><div class="controls"><button onclick="showUpdates(true)">What&#39;s new</button><button onclick="openPasswordChange()">Change password</button><button onclick="signOutLeague()">Sign out</button></div>')}else show('Switch preview player','<p class="muted">Test the site as any of the three members. This is not a real login.</p><div class="controls">'+PLAYERS.map(p=>'<button onclick="me=\''+p.name+'\';modal.close();render()">'+p.name+'</button>').join('')+'</div><div class="divider"></div><button onclick="resetPreview()">Reset preview data</button>')}
@@ -831,5 +892,5 @@ async function init(){
  setInterval(async()=>{if(sb&&me&&!modal.open&&!$('confirmDialog').open&&!$('updatesDialog').open&&!$('awardRevealDialog').open){try{await refresh();render()}catch(e){toast('Could not refresh shared data.')}}},15000)
 }
 init();
-setInterval(updateSeasonCountdown,1000);
+setInterval(()=>{updateSeasonCountdown();tickNewYearTheme()},1000);
 </script></body></html>
